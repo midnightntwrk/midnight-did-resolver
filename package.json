@@ -36,7 +36,10 @@
     "check:run-target-catalog": "node scripts/check-run-target-catalog.mjs",
     "check:demo": "./demo/run.sh config >/dev/null && npm run check:standalone-node-schemes",
     "check:standalone-node-schemes": "node scripts/check-standalone-node-schemes.mjs",
-    "test:release-policy": "node --test scripts/release-context.test.mjs scripts/release-workflow.test.mjs"
+    "test:release-policy": "node --test scripts/release-context.test.mjs scripts/release-workflow.test.mjs",
+    "check:npm-release": "node scripts/npm-release.mjs check",
+    "pack:npm-release": "node scripts/npm-release.mjs pack",
+    "test:npm-release": "node --test scripts/npm-release.test.mjs"
   },
   "dependencies": {
     "@midnight-ntwrk/contract": "npm:@midnightntwrk/midnight-did-contract@1.0.0-rc2",

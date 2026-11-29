@@ -2,8 +2,11 @@
   "name": "@midnight-ntwrk/midnight-did-secret-storage",
   "version": "1.0.0",
   "license": "Apache-2.0",
-  "private": true,
   "type": "module",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "engines": {
     "node": ">=24",
     "npm": ">=10"
