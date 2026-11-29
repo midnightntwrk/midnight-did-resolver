@@ -5,15 +5,15 @@ import { fileURLToPath } from "node:url";
 import {
   createMidnightDIDString,
   parseContractAddress,
-} from "@midnight-ntwrk/midnight-did";
-import * as api from "@midnight-ntwrk/midnight-did-api";
+} from "@midnightntwrk/midnight-did";
+import * as api from "@midnightntwrk/midnight-did-api";
 import {
   createService,
   createVerificationMethod,
   CurveType,
   KeyType,
   VerificationMethodType,
-} from "@midnight-ntwrk/midnight-did-domain";
+} from "@midnightntwrk/midnight-did-domain";
 import pino from "pino";
 import {
   DockerComposeEnvironment,

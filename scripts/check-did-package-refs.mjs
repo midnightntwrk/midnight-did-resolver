@@ -11,13 +11,13 @@ const packageFiles = [
   "secret-storage/package.json",
 ];
 
-const didPackageVersion = "1.0.0-rc1";
+const didPackageVersion = "1.0.0-rc2";
 const didPackageRefs = new Map([
-  ["@midnight-ntwrk/midnight-did", didPackageVersion],
-  ["@midnight-ntwrk/midnight-did-api", didPackageVersion],
-  ["@midnight-ntwrk/midnight-did-contract", didPackageVersion],
-  ["@midnight-ntwrk/midnight-did-domain", didPackageVersion],
-  ["@midnight-ntwrk/midnight-did-jubjub-schnorr", didPackageVersion],
+  ["@midnightntwrk/midnight-did", didPackageVersion],
+  ["@midnightntwrk/midnight-did-api", didPackageVersion],
+  ["@midnightntwrk/midnight-did-contract", didPackageVersion],
+  ["@midnightntwrk/midnight-did-domain", didPackageVersion],
+  ["@midnightntwrk/midnight-did-jubjub-schnorr", didPackageVersion],
 ]);
 
 const readJson = (relativePath) =>
@@ -28,7 +28,7 @@ const rootPackageJson = readJson("package.json");
 
 if (
   rootPackageJson.dependencies?.["@midnight-ntwrk/contract"] !==
-  `npm:@midnight-ntwrk/midnight-did-contract@${didPackageVersion}`
+  `npm:@midnightntwrk/midnight-did-contract@${didPackageVersion}`
 ) {
   failures.push(
     `package.json dependencies.@midnight-ntwrk/contract must alias the ${didPackageVersion} contract package for the DID API default ZK artifact path`,

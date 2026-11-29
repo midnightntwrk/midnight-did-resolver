@@ -48,7 +48,7 @@ Reusable encrypted secret storage for Midnight DID key lifecycle operations.
 |---|---|---|
 | `@midnight-ntwrk/wallet-sdk-hd` | Seed-to-HD derivation | Provides Midnight-compatible account/role/index key derivation primitives |
 | `@midnightntwrk/ledger-v9` | Ledger9 Compact-field constraints | Supplies the field bound used for ledger representability checks |
-| `@midnight-ntwrk/midnight-did-jubjub-schnorr` | Jubjub primitives | Owning-package public-key derivation, signature encoding, signing and verification |
+| `@midnightntwrk/midnight-did-jubjub-schnorr` | Jubjub primitives | Owning-package public-key derivation, signature encoding, signing and verification |
 
 ## External Libraries Used
 

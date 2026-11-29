@@ -1,0 +1,2 @@
+# Playwright receives a generated key reference here; no credential literal is present.
+did-manager-service/src/e2e/manager.spec.ts:generic-api-key:258

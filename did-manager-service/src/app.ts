@@ -1,7 +1,7 @@
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
-import type { ServiceEndpoint, VerificationMethodRelationType } from '@midnight-ntwrk/midnight-did-domain';
 import type { GenerateKeyInput, ImportKeyInput } from '@midnight-ntwrk/midnight-did-secret-storage';
+import type { ServiceEndpoint, VerificationMethodRelationType } from '@midnightntwrk/midnight-did-domain';
 import Fastify from 'fastify';
 import type { Logger } from 'pino';
 

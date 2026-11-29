@@ -1,8 +1,8 @@
 import { Buffer } from "node:buffer";
 
 import { ContractState, createConstructorContext } from '@midnight-ntwrk/compact-runtime';
-import { DIDContract, witnesses } from '@midnight-ntwrk/midnight-did-contract';
 import { SerializedContractState } from '@midnight-ntwrk/midnight-js-types';
+import { DIDContract, witnesses } from '@midnightntwrk/midnight-did-contract';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { classifyManagerHttpError } from '../errors.js';

@@ -1,4 +1,4 @@
-import { MidnightNetwork } from "@midnight-ntwrk/midnight-did";
+import { MidnightNetwork } from "@midnightntwrk/midnight-did";
 
 const networkMap: Record<string, MidnightNetwork> = {
   undeployed: MidnightNetwork.Undeployed,

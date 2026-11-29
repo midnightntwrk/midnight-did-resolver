@@ -3,7 +3,7 @@ import {
   encodeJubjubSignature,
   signJubjubPayloadFromSeed,
   verifyJubjubPayload,
-} from "@midnight-ntwrk/midnight-did-jubjub-schnorr";
+} from "@midnightntwrk/midnight-did-jubjub-schnorr";
 import { describe, expect, it } from "vitest";
 
 import { deriveCurvePrivateFromSeed } from "../hd-derivation.js";

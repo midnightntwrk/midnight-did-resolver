@@ -4,7 +4,7 @@ const apiMock = vi.hoisted(() => ({
   configureProviders: vi.fn(),
 }));
 
-vi.mock('@midnight-ntwrk/midnight-did-api', () => apiMock);
+vi.mock('@midnightntwrk/midnight-did-api', () => apiMock);
 
 import {
   configureProvidersWithCollisionRetry,

@@ -8,7 +8,7 @@ const ledgerFromStateMock = vi.fn();
 const resolverCtorMock = vi.fn();
 const providerFactoryMock = vi.fn();
 
-vi.mock("@midnight-ntwrk/midnight-did", () => {
+vi.mock("@midnightntwrk/midnight-did", () => {
   class MidnightDIDResolver {
     constructor(options: unknown) {
       resolverCtorMock(options);
@@ -35,7 +35,7 @@ vi.mock("@midnight-ntwrk/midnight-js-indexer-public-data-provider", () => ({
   },
 }));
 
-vi.mock("@midnight-ntwrk/midnight-did-contract", () => ({
+vi.mock("@midnightntwrk/midnight-did-contract", () => ({
   DIDContract: {
     ledger: (...args: unknown[]) => ledgerFromStateMock(...args),
   },

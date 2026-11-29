@@ -12,15 +12,15 @@ import { NodeZkConfigProvider } from "@midnight-ntwrk/midnight-js-node-zk-config
 const execFileAsync = promisify(execFile);
 const require = createRequire(import.meta.url);
 
-const VERSION = "1.0.0-rc1";
-const SOURCE_COMMIT = "750268664278c162e9171406983dc45f24bb5be7";
-const RELEASE_SHA256 = "cc997da6cc56bef638e57d27eb08b9923990c64f81330e25236d85c8ad942f9f";
+const VERSION = "1.0.0-rc2";
+const SOURCE_COMMIT = "ebf0a857162148a66e8c8568b047f62d710ff2a6";
+const RELEASE_SHA256 = "11569cd86240eb178ebc3aa87d5594ff5114adfc69923e64860170db1856bbef";
 const RELEASE_ARCHIVE_URL =
   process.env.MIDNIGHT_DID_ZK_RELEASE_ARCHIVE_URL ??
-  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/746530749";
+  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/801306187";
 const RELEASE_SHA256_URL =
   process.env.MIDNIGHT_DID_ZK_RELEASE_SHA256_URL ??
-  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/746530748";
+  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/801306190";
 const RELEASE_FETCH_BASE_URL =
   "https://midnight-did-release-assets.local/zk-artifacts";
 
@@ -85,7 +85,7 @@ const readExpectedArchiveSha = async () => {
     throw new Error(`Unexpected sha256 asset contents: ${shaFile}`);
   }
   if (digest.toLowerCase() !== RELEASE_SHA256) {
-    throw new Error("Checksum asset does not match the pinned public rc1 release");
+    throw new Error("Checksum asset does not match the pinned public rc2 release");
   }
   return digest.toLowerCase();
 };
@@ -101,7 +101,8 @@ const ensureReleaseArchive = async () => {
     currentSha = undefined;
   }
 
-  if (currentSha !== expectedSha) {
+  const archiveChanged = currentSha !== expectedSha;
+  if (archiveChanged) {
     const archive = await fetchBytes(RELEASE_ARCHIVE_URL);
     const actualSha = sha256(archive);
     if (actualSha !== expectedSha) {
@@ -112,9 +113,16 @@ const ensureReleaseArchive = async () => {
     await fs.writeFile(archivePath, archive);
   }
 
-  try {
-    await fs.access(extractedManifestPath);
-  } catch {
+  let extractionRequired = archiveChanged;
+  if (!extractionRequired) {
+    try {
+      await fs.access(extractedManifestPath);
+    } catch {
+      extractionRequired = true;
+    }
+  }
+
+  if (extractionRequired) {
     await fs.rm(extractDir, { recursive: true, force: true });
     await fs.mkdir(extractDir, { recursive: true });
     await execFileAsync("tar", ["-xzf", archivePath, "-C", extractDir]);
@@ -171,7 +179,7 @@ const assertProviderMatchesManifest = async (label, provider, manifest) => {
 };
 
 const didContractZkConfigPath = () => {
-  const contractEntry = require.resolve("@midnight-ntwrk/midnight-did-contract");
+  const contractEntry = require.resolve("@midnightntwrk/midnight-did-contract");
   return path.join(path.dirname(contractEntry), "managed", "did");
 };
 

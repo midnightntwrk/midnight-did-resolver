@@ -1,4 +1,4 @@
-import { MidnightNetwork } from "@midnight-ntwrk/midnight-did";
+import { MidnightNetwork } from "@midnightntwrk/midnight-did";
 import { describe, expect, it } from "vitest";
 
 import { loadConfig } from "../config";

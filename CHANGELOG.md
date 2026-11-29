@@ -14,7 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   No candidate or stable publication is authorized; #109 security/release gates
   and #137 main-history/changelog reconciliation remain outstanding.
 
-- Coordinate public DID 1.0.0-rc1, SDK5, Ledger9, Compact runtime 0.21.0,
+- Migrate the DID dependency cohort to the new `@midnightntwrk` npm scope at
+  `1.0.0-rc2`; do not consume the bootstrap-tagged `latest` versions.
+- Recalibrate manager coverage thresholds for Vitest 5's accurate V8 AST
+  remapping; bootstrap-only files remain covered by Docker/browser E2E lanes
+  instead of unit-coverage totals.
+- Coordinate public DID 1.0.0-rc2, SDK5, Ledger9, Compact runtime 0.21.0,
   serialized-state adapters and manager wallet/provider compatibility.
 - Use the Ledger9 standalone node/indexer/proof cohort, v4 endpoints and locally
   built demo service images; preserve read-only public resolver operation.

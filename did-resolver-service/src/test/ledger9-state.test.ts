@@ -4,9 +4,9 @@ import {
   ContractState,
   createConstructorContext,
 } from "@midnight-ntwrk/compact-runtime";
-import { MidnightNetwork } from "@midnight-ntwrk/midnight-did";
-import { DIDContract, witnesses } from "@midnight-ntwrk/midnight-did-contract";
 import { SerializedContractState } from "@midnight-ntwrk/midnight-js-types";
+import { MidnightNetwork } from "@midnightntwrk/midnight-did";
+import { DIDContract, witnesses } from "@midnightntwrk/midnight-did-contract";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const query = vi.hoisted(() => vi.fn());

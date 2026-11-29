@@ -13,7 +13,10 @@ const output = (step, key) => `\${{ steps.${step}.outputs.${key} }}`;
 const releaseIf = "github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && ((inputs.channel == 'rc' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')) || (inputs.channel == 'release' && github.ref == 'refs/heads/main'))";
 const normalize = (s) => s.replace(/\s+/g, " ").trim();
 const guard = `set -euo pipefail
-[[ "\${EVENT_NAME}" == workflow_dispatch && "\${REF_TYPE}" == branch ]]
+if [[ "\${EVENT_NAME}" != workflow_dispatch || "\${REF_TYPE}" != branch ]]; then
+  echo "::error::Publication must be dispatched manually from a branch"
+  exit 1
+fi
 case "\${CHANNEL}:\${REF}" in
   rc:refs/heads/develop|rc:refs/heads/main|release:refs/heads/main) ;;
   *) echo "::error::Unsupported publication channel/source ref"; exit 1 ;;

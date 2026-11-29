@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { copyFile, cp, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { MidnightWalletStateSnapshot } from '@midnight-ntwrk/midnight-did-api';
+import type { MidnightWalletStateSnapshot } from '@midnightntwrk/midnight-did-api';
 
 import type { NetworkProfile } from './types.js';
 

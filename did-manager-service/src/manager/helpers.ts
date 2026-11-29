@@ -1,15 +1,15 @@
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 
-import { createMidnightDIDString, MidnightNetwork, parseContractAddress } from '@midnight-ntwrk/midnight-did';
-import * as api from '@midnight-ntwrk/midnight-did-api';
+import { FileSecretStore, type PublicJwk } from '@midnight-ntwrk/midnight-did-secret-storage';
+import { createMidnightDIDString, MidnightNetwork, parseContractAddress } from '@midnightntwrk/midnight-did';
+import * as api from '@midnightntwrk/midnight-did-api';
 import {
   createVerificationMethod,
   type CurveType,
   KeyType,
   VerificationMethodType,
-} from '@midnight-ntwrk/midnight-did-domain';
-import { FileSecretStore, type PublicJwk } from '@midnight-ntwrk/midnight-did-secret-storage';
+} from '@midnightntwrk/midnight-did-domain';
 
 import type { ManagerConfig, SetupProfile } from '../config.js';
 

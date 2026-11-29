@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import os from 'node:os';
 import path from 'node:path';
 
-import * as api from '@midnight-ntwrk/midnight-did-api';
+import * as api from '@midnightntwrk/midnight-did-api';
 import pino from 'pino';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,7 +14,7 @@ const apiMockState = vi.hoisted(() => ({
   networkConfigured: false,
 }));
 
-vi.mock('@midnight-ntwrk/midnight-did-api', async () => {
+vi.mock('@midnightntwrk/midnight-did-api', async () => {
   const markNetworkConfigured = () => {
     apiMockState.networkConfigured = true;
   };

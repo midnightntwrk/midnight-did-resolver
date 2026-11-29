@@ -1,16 +1,16 @@
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 
-import * as api from '@midnight-ntwrk/midnight-did-api';
-import {
-  type ServiceEndpoint,
-  type VerificationMethodRelationType,
-} from '@midnight-ntwrk/midnight-did-domain';
 import {
   type FileSecretStore,
   type GenerateKeyInput,
   type ImportKeyInput,
 } from '@midnight-ntwrk/midnight-did-secret-storage';
+import * as api from '@midnightntwrk/midnight-did-api';
+import {
+  type ServiceEndpoint,
+  type VerificationMethodRelationType,
+} from '@midnightntwrk/midnight-did-domain';
 import type { Logger } from 'pino';
 
 import type { ManagerConfig, SetupProfile } from './config.js';

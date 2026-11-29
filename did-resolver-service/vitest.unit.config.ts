@@ -17,7 +17,14 @@ export default defineConfig({
         branches: 75,
       },
       include: ["src/**/*.ts"],
-      exclude: ["src/test/**", "**/*.d.ts", "src/types.ts"],
+      exclude: [
+        "src/test/**",
+        "**/*.d.ts",
+        "src/types.ts",
+        // Process/bootstrap wiring is exercised by Docker and service E2E jobs.
+        "src/index.ts",
+        "src/logger.ts",
+      ],
     },
   },
 });
