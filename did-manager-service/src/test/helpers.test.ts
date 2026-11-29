@@ -24,8 +24,8 @@ const secretStorageMock = vi.hoisted(() => {
   };
 });
 
-vi.mock('@midnight-ntwrk/midnight-did-api', () => apiMock);
-vi.mock('@midnight-ntwrk/midnight-did', () => ({
+vi.mock('@midnightntwrk/midnight-did-api', () => apiMock);
+vi.mock('@midnightntwrk/midnight-did', () => ({
   MidnightNetwork: {
     Undeployed: 'undeployed', DevNet: 'devnet', Testnet: 'testnet',
     Mainnet: 'mainnet', Preview: 'preview', Preprod: 'preprod',
@@ -33,7 +33,7 @@ vi.mock('@midnight-ntwrk/midnight-did', () => ({
   createMidnightDIDString: vi.fn((address, network) => `did:midnight:${network}:${address}`),
   parseContractAddress: vi.fn((address) => address),
 }));
-vi.mock('@midnight-ntwrk/midnight-did-domain', () => ({
+vi.mock('@midnightntwrk/midnight-did-domain', () => ({
   KeyType: { EC: 'EC', OKP: 'OKP' },
   VerificationMethodType: { JsonWebKey: 'JsonWebKey' },
   createVerificationMethod: domainMock.createVerificationMethod,

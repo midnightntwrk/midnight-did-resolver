@@ -22,8 +22,8 @@ const apiMock = vi.hoisted(() => ({
   updateVerificationMethod: vi.fn(),
 }));
 
-vi.mock('@midnight-ntwrk/midnight-did-api', () => apiMock);
-vi.mock('@midnight-ntwrk/midnight-did', () => ({
+vi.mock('@midnightntwrk/midnight-did-api', () => apiMock);
+vi.mock('@midnightntwrk/midnight-did', () => ({
   LedgerToDomain: { toJSON: vi.fn((state) => ({ json: state })) },
   MidnightNetwork: {
     Undeployed: 'undeployed', DevNet: 'devnet', Testnet: 'testnet',
@@ -31,7 +31,7 @@ vi.mock('@midnight-ntwrk/midnight-did', () => ({
   },
   parseContractAddress: vi.fn((address) => address),
 }));
-vi.mock('@midnight-ntwrk/midnight-did-domain', () => ({
+vi.mock('@midnightntwrk/midnight-did-domain', () => ({
   createService: vi.fn((input) => input),
 }));
 const secretStorageMock = vi.hoisted(() => ({

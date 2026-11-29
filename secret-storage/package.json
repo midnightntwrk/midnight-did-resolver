@@ -34,8 +34,8 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@midnight-ntwrk/midnight-did-domain": "1.0.0-rc1",
-    "@midnight-ntwrk/midnight-did-jubjub-schnorr": "1.0.0-rc1",
+    "@midnightntwrk/midnight-did-domain": "1.0.0-rc2",
+    "@midnightntwrk/midnight-did-jubjub-schnorr": "1.0.0-rc2",
     "@midnight-ntwrk/wallet-sdk-hd": "4.0.0",
     "zod": "^4.6.7",
     "@midnightntwrk/ledger-v9": "1.0.0"

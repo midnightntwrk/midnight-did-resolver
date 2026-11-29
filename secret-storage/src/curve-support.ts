@@ -6,18 +6,18 @@ import {
   verify,
 } from "node:crypto";
 
+import { maxField } from "@midnightntwrk/ledger-v9";
 import {
   decodeJubjubJwkCoordinate,
   encodeJubjubJwkCoordinate,
-} from "@midnight-ntwrk/midnight-did-domain";
+} from "@midnightntwrk/midnight-did-domain";
 import {
   decodeJubjubSignature,
   deriveJubjubPublicKeyFromSeed,
   encodeJubjubSignature,
   signJubjubPayloadFromSeed,
   verifyJubjubPayload,
-} from "@midnight-ntwrk/midnight-did-jubjub-schnorr";
-import { maxField } from "@midnightntwrk/ledger-v9";
+} from "@midnightntwrk/midnight-did-jubjub-schnorr";
 
 import { UnsupportedCurveError } from "./errors.js";
 import type { ImportKeyInput, MidnightCurve, PublicJwk } from "./types.js";

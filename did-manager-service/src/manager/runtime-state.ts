@@ -1,5 +1,5 @@
-import * as api from '@midnight-ntwrk/midnight-did-api';
 import type { FileSecretStore } from '@midnight-ntwrk/midnight-did-secret-storage';
+import * as api from '@midnightntwrk/midnight-did-api';
 import type { Logger } from 'pino';
 import type { Subscription } from 'rxjs';
 

@@ -1,16 +1,17 @@
-# Ledger9 migration (DID 1.0.0-rc1)
+# Ledger9 migration (DID 1.0.0-rc2)
 
 This coordinated resolver/manager/secret-storage upgrade consumes the five public
-`@midnight-ntwrk/midnight-did{,-api,-contract,-domain,-jubjub-schnorr}` packages at
-**1.0.0-rc1**, including the contract alias. Do not use npm `latest` (0.7.0).
+`@midnightntwrk/midnight-did{,-api,-contract,-domain,-jubjub-schnorr}` packages at
+**1.0.0-rc2**, including the contract alias. Do not use npm `latest`
+(`0.0.0-bootstrap.0` in the new scope).
 Owning source: `midnightntwrk/midnight-did` commit
-`750268664278c162e9171406983dc45f24bb5be7`, release `v1.0.0-rc1`.
+`ebf0a857162148a66e8c8568b047f62d710ff2a6`, release `v1.0.0-rc2`.
 
 ## Exact runtime profile
 
 | Component | Selected identity |
 | --- | --- |
-| DID packages/artifacts | 1.0.0-rc1, public npm/GitHub release |
+| DID packages/artifacts | 1.0.0-rc2, public npm/GitHub release |
 | Compact generated compiler | 0.36.0, compiler commit b5d9e4dfc532fe47011c4f6296e254f4853eb469 |
 | Compact language / runtime | 0.28.0 / @midnight-ntwrk/compact-runtime 0.21.0 |
 | Runtime state backend | @midnightntwrk/onchain-runtime-v4 4.0.0 (lockfile); distinct from compiler identity |
