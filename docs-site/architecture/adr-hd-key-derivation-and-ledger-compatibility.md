@@ -69,7 +69,7 @@ This keeps derivation deterministic while still finding a valid ledger-compatibl
 ### Low-level deterministic derivation
 
 ```ts
-import { deriveCurvePrivateFromSeed } from "@midnight-ntwrk/midnight-did-secret-storage";
+import { deriveCurvePrivateFromSeed } from "@midnightntwrk/midnight-did-secret-storage";
 
 const derived = deriveCurvePrivateFromSeed({
   id: "auth-main",
@@ -84,7 +84,7 @@ const derived = deriveCurvePrivateFromSeed({
 ### Store-level derivation with retry and persistence
 
 ```ts
-import { FileSecretStore } from "@midnight-ntwrk/midnight-did-secret-storage";
+import { FileSecretStore } from "@midnightntwrk/midnight-did-secret-storage";
 
 const store = new FileSecretStore();
 await store.initialize({

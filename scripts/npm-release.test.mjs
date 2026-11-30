@@ -85,9 +85,16 @@ test("publication metadata and exact internal dependency are mandatory", (t) => 
     delete manifest.private;
   });
   mutate(root, "did-manager-service/package.json", (manifest) => {
-    manifest.dependencies["@midnight-ntwrk/midnight-did-secret-storage"] = "*";
+    manifest.dependencies["@midnightntwrk/midnight-did-secret-storage"] = "*";
   });
   assert.throws(() => validateManifests(root), /exact stable secret-storage/u);
+  mutate(root, "did-manager-service/package.json", (manifest) => {
+    manifest.dependencies["@midnightntwrk/midnight-did-secret-storage"] = "1.0.0";
+  });
+  mutate(root, "secret-storage/package.json", (manifest) => {
+    manifest.repository.url = "git+https://github.com/other/repo.git";
+  });
+  assert.throws(() => validateManifests(root), /Trusted Publisher repository/u);
 });
 
 test("npm publication is manual, stable-only, protected and exact-source", () => {
@@ -115,6 +122,10 @@ test("npm publication is manual, stable-only, protected and exact-source", () =>
   assert.ok(steps.some((step) => step.env?.REQUIRE_STABLE_UPSTREAM === "1"));
   assert.ok(steps.some((step) => step.run?.includes("--provenance --tag")));
   assert.ok(steps.some((step) => step.run?.includes("verify-published")));
+  assert.ok(steps.some((step) => step.run?.includes("npm@11.21.0")));
+  assert.ok(!JSON.stringify(workflow).includes("NODE_AUTH_TOKEN"));
+  assert.ok(!JSON.stringify(workflow).includes("MIDNIGHTCI_NPMJS_TOKEN"));
+  assert.ok(steps.some((step) => step.run?.includes("Unexpected package in release assets")));
   const guard = workflow.jobs["validate-dispatch"].steps[0].run;
   for (const [event, type, ref, allowed] of [
     ["workflow_dispatch", "branch", "refs/heads/main", true],

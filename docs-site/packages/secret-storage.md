@@ -1,6 +1,6 @@
 # Secret Storage Package
 
-`@midnight-ntwrk/midnight-did-secret-storage` is the key custody and derivation layer used by manager, backend, and service-side flows.
+`@midnightntwrk/midnight-did-secret-storage` is the key custody and derivation layer used by manager, backend, and service-side flows.
 
 ## Focus
 

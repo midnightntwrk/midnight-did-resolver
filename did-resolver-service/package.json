@@ -1,5 +1,5 @@
 {
-  "name": "@midnight-ntwrk/midnight-did-resolver-service",
+  "name": "@midnightntwrk/midnight-did-resolver-service",
   "version": "1.0.0",
   "license": "Apache-2.0",
   "type": "module",
@@ -45,5 +45,10 @@
     "dist/**",
     "README.md",
     "package.json"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/midnightntwrk/midnight-did-resolver.git",
+    "directory": "did-resolver-service"
+  }
 }

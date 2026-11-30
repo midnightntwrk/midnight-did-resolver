@@ -1,5 +1,5 @@
 {
-  "name": "@midnight-ntwrk/midnight-did-manager-service",
+  "name": "@midnightntwrk/midnight-did-manager-service",
   "version": "1.0.0",
   "license": "Apache-2.0",
   "type": "module",
@@ -11,7 +11,7 @@
   "module": "dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "prepare:deps": "npm --prefix .. run build:did-prereqs && npm --prefix .. run build -w @midnight-ntwrk/midnight-did-secret-storage",
+    "prepare:deps": "npm --prefix .. run build:did-prereqs && npm --prefix .. run build -w @midnightntwrk/midnight-did-secret-storage",
     "clean": "rm -rf dist",
     "build": "npm run clean && tsc -b tsconfig.build.json --force",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -36,7 +36,7 @@
   "dependencies": {
     "@fastify/swagger": "^9.9.5",
     "@fastify/swagger-ui": "^6.1.5",
-    "@midnight-ntwrk/midnight-did-secret-storage": "1.0.0",
+    "@midnightntwrk/midnight-did-secret-storage": "1.0.0",
     "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "5.0.0",
     "@midnight-ntwrk/wallet-sdk-address-format": "4.0.0",
     "@midnightntwrk/midnight-did": "1.0.0-rc2",
@@ -59,5 +59,10 @@
     "dist/**",
     "README.md",
     "package.json"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/midnightntwrk/midnight-did-resolver.git",
+    "directory": "did-manager-service"
+  }
 }

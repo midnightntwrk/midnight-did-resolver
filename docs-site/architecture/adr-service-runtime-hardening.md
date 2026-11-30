@@ -70,13 +70,13 @@ Resolver service timeouts use a cleanup path that clears the timer and aborts lo
 Focused validation for these decisions:
 
 ```bash
-npm --ignore-scripts run test -w @midnight-ntwrk/midnight-did-manager-service -- src/test/config.test.ts src/test/signature-service.test.ts src/test/app.test.ts
-npm run test -w @midnight-ntwrk/midnight-did-resolver-service -- src/test/indexer-endpoint-policy.test.ts src/test/resolution-errors.test.ts src/test/service.test.ts src/test/app.test.ts
-npm run lint -w @midnight-ntwrk/midnight-did-secret-storage
-npm run lint -w @midnight-ntwrk/midnight-did-manager-service
-npm run lint -w @midnight-ntwrk/midnight-did-resolver-service
-npm --ignore-scripts run build -w @midnight-ntwrk/midnight-did-manager-service
-npm run build -w @midnight-ntwrk/midnight-did-resolver-service
+npm --ignore-scripts run test -w @midnightntwrk/midnight-did-manager-service -- src/test/config.test.ts src/test/signature-service.test.ts src/test/app.test.ts
+npm run test -w @midnightntwrk/midnight-did-resolver-service -- src/test/indexer-endpoint-policy.test.ts src/test/resolution-errors.test.ts src/test/service.test.ts src/test/app.test.ts
+npm run lint -w @midnightntwrk/midnight-did-secret-storage
+npm run lint -w @midnightntwrk/midnight-did-manager-service
+npm run lint -w @midnightntwrk/midnight-did-resolver-service
+npm --ignore-scripts run build -w @midnightntwrk/midnight-did-manager-service
+npm run build -w @midnightntwrk/midnight-did-resolver-service
 npm run check:run-target-catalog
 ./run.sh --light --strict
 ```

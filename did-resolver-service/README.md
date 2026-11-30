@@ -1,4 +1,4 @@
-# @midnight-ntwrk/midnight-did-resolver-service
+# @midnightntwrk/midnight-did-resolver-service
 
 Standalone DID resolver service with REST API, Swagger UI, and a minimal web UI.
 
@@ -114,11 +114,11 @@ stateDiagram-v2
 
 ## Run
 
-- Build: `npm run build -w @midnight-ntwrk/midnight-did-resolver-service`
-- Dev: `npm run dev -w @midnight-ntwrk/midnight-did-resolver-service`
-- Start: `npm run start -w @midnight-ntwrk/midnight-did-resolver-service`
-- Unit tests: `npm run test -w @midnight-ntwrk/midnight-did-resolver-service`
-- Integration tests: `npm run test:integration -w @midnight-ntwrk/midnight-did-resolver-service`
+- Build: `npm run build -w @midnightntwrk/midnight-did-resolver-service`
+- Dev: `npm run dev -w @midnightntwrk/midnight-did-resolver-service`
+- Start: `npm run start -w @midnightntwrk/midnight-did-resolver-service`
+- Unit tests: `npm run test -w @midnightntwrk/midnight-did-resolver-service`
+- Integration tests: `npm run test:integration -w @midnightntwrk/midnight-did-resolver-service`
 
 Default local URL:
 - `http://127.0.0.1:3001`

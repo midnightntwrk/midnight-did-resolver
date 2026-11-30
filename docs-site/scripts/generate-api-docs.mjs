@@ -10,7 +10,7 @@ const outputRoot = resolve(docsRoot, "api", "reference");
 const packages = [
   {
     slug: "secret-storage",
-    displayName: "@midnight-ntwrk/midnight-did-secret-storage",
+    displayName: "@midnightntwrk/midnight-did-secret-storage",
     entryPoint: resolve(repoRoot, "secret-storage", "src", "index.ts"),
     tsconfig: resolve(repoRoot, "secret-storage", "tsconfig.build.json"),
   },

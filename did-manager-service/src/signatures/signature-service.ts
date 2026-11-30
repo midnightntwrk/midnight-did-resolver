@@ -1,12 +1,12 @@
 import { Buffer } from 'node:buffer';
 
+import type { MidnightDIDDocument } from '@midnightntwrk/midnight-did';
 import type {
   FileSecretStore,
   PublicJwk,
   StoredKeyMeta,
-} from '@midnight-ntwrk/midnight-did-secret-storage';
-import { verifyWithPublicJwk } from '@midnight-ntwrk/midnight-did-secret-storage';
-import type { MidnightDIDDocument } from '@midnightntwrk/midnight-did';
+} from '@midnightntwrk/midnight-did-secret-storage';
+import { verifyWithPublicJwk } from '@midnightntwrk/midnight-did-secret-storage';
 
 import { ManagerInvalidRequestError, ManagerNotFoundError } from '../errors.js';
 import type {

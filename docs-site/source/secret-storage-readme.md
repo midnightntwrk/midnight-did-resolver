@@ -1,7 +1,7 @@
 > [!NOTE]
 > This page is generated from `secret-storage/README.md` in the repository.
 > Edit the source file instead of this generated page.
-# @midnight-ntwrk/midnight-did-secret-storage
+# @midnightntwrk/midnight-did-secret-storage
 
 Reusable encrypted secret storage for Midnight DID key lifecycle operations.
 
@@ -9,7 +9,7 @@ Reusable encrypted secret storage for Midnight DID key lifecycle operations.
 
 | Aspect | Value | Notes |
 |---|---|---|
-| Package | `@midnight-ntwrk/midnight-did-secret-storage` | Reusable library package |
+| Package | `@midnightntwrk/midnight-did-secret-storage` | Reusable library package |
 | Runtime target | Node.js 24+ | Uses Node crypto APIs and filesystem-backed storage |
 | Primary use case | Local key custody for Midnight DID flows | DID manager service, web backends, automation, test harnesses |
 | Storage model | Encrypted file backend or adapter-backed backend | File backend is the default implementation |
@@ -429,8 +429,8 @@ const equal = Buffer.from(c0.privateKey).equals(Buffer.from(c1.privateKey));
 
 ## Build & Test
 
-- Build: `npm run build -w @midnight-ntwrk/midnight-did-secret-storage`
-- Lint: `npm run lint -w @midnight-ntwrk/midnight-did-secret-storage`
-- Typecheck: `npm run typecheck -w @midnight-ntwrk/midnight-did-secret-storage`
+- Build: `npm run build -w @midnightntwrk/midnight-did-secret-storage`
+- Lint: `npm run lint -w @midnightntwrk/midnight-did-secret-storage`
+- Typecheck: `npm run typecheck -w @midnightntwrk/midnight-did-secret-storage`
 - Tests are currently exercised via manager and integration suites:
   - consume the package through the DID manager or direct package tests

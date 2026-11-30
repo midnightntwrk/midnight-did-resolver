@@ -1,4 +1,4 @@
-# @midnight-ntwrk/midnight-did-manager-service
+# @midnightntwrk/midnight-did-manager-service
 
 Single-user web backend + minimal UI for managing Midnight DID lifecycle operations.
 
@@ -54,13 +54,13 @@ passphrase must also be entered again after every restart.
 
 ## Run
 
-- Dev: `npm run dev -w @midnight-ntwrk/midnight-did-manager-service`
-- Build: `npm run build -w @midnight-ntwrk/midnight-did-manager-service`
-- Start: `npm run start -w @midnight-ntwrk/midnight-did-manager-service`
-- Test: `npm run test -w @midnight-ntwrk/midnight-did-manager-service`
-- Playwright: `npm run test:e2e -w @midnight-ntwrk/midnight-did-manager-service`
-- Playwright standalone: `npm run test:e2e:standalone -w @midnight-ntwrk/midnight-did-manager-service`
-- Playwright preprod funding: `npm run test:e2e:preprod -w @midnight-ntwrk/midnight-did-manager-service`
+- Dev: `npm run dev -w @midnightntwrk/midnight-did-manager-service`
+- Build: `npm run build -w @midnightntwrk/midnight-did-manager-service`
+- Start: `npm run start -w @midnightntwrk/midnight-did-manager-service`
+- Test: `npm run test -w @midnightntwrk/midnight-did-manager-service`
+- Playwright: `npm run test:e2e -w @midnightntwrk/midnight-did-manager-service`
+- Playwright standalone: `npm run test:e2e:standalone -w @midnightntwrk/midnight-did-manager-service`
+- Playwright preprod funding: `npm run test:e2e:preprod -w @midnightntwrk/midnight-did-manager-service`
 
 ## Browser tests on NixOS or with packaged Chromium
 
@@ -99,8 +99,8 @@ commands, explicitly export the isolated cache and prepare ffmpeg first:
 ```bash
 export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$HOME/.nix-profile/bin/chromium"
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/.midnight-test/playwright-cache"
-npm exec -w @midnight-ntwrk/midnight-did-manager-service -- playwright install ffmpeg
-npm run test:e2e:standalone -w @midnight-ntwrk/midnight-did-manager-service
+npm exec -w @midnightntwrk/midnight-did-manager-service -- playwright install ffmpeg
+npm run test:e2e:standalone -w @midnightntwrk/midnight-did-manager-service
 ```
 
 No assertions, test/expectation timeouts, workers, traces, screenshots or

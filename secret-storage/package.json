@@ -1,5 +1,5 @@
 {
-  "name": "@midnight-ntwrk/midnight-did-secret-storage",
+  "name": "@midnightntwrk/midnight-did-secret-storage",
   "version": "1.0.0",
   "license": "Apache-2.0",
   "type": "module",
@@ -49,5 +49,10 @@
     "package.json",
     "tsconfig.json",
     "tsconfig.build.json"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/midnightntwrk/midnight-did-resolver.git",
+    "directory": "secret-storage"
+  }
 }

@@ -1,12 +1,12 @@
-# @midnight-ntwrk/midnight-did-secret-storage
+# @midnightntwrk/midnight-did-secret-storage
 
 Generated API reference.
 
-**@midnight-ntwrk/midnight-did-secret-storage**
+**@midnightntwrk/midnight-did-secret-storage**
 
 ***
 
-# @midnight-ntwrk/midnight-did-secret-storage
+# @midnightntwrk/midnight-did-secret-storage
 
 ## Classes
 

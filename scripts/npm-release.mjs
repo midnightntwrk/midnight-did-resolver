@@ -9,9 +9,9 @@ import { spawnSync } from "node:child_process";
 export const repository = "midnightntwrk/midnight-did-resolver";
 export const registry = "https://registry.npmjs.org/";
 export const packages = [
-  ["secret-storage", "@midnight-ntwrk/midnight-did-secret-storage"],
-  ["did-resolver-service", "@midnight-ntwrk/midnight-did-resolver-service"],
-  ["did-manager-service", "@midnight-ntwrk/midnight-did-manager-service"],
+  ["secret-storage", "@midnightntwrk/midnight-did-secret-storage"],
+  ["did-resolver-service", "@midnightntwrk/midnight-did-resolver-service"],
+  ["did-manager-service", "@midnightntwrk/midnight-did-manager-service"],
 ];
 export const upstreamPackages = [
   "@midnightntwrk/midnight-did",
@@ -74,6 +74,15 @@ export function validateManifests(
       { access: "public", registry },
       `${expectedName}: public npmjs publication required`,
     );
+    assert.deepEqual(
+      manifest.repository,
+      {
+        type: "git",
+        url: `git+https://github.com/${repository}.git`,
+        directory,
+      },
+      `${expectedName}: repository identity must match the Trusted Publisher repository`,
+    );
     assert.ok(
       manifest.files?.includes("dist/**") &&
         manifest.files?.includes("README.md"),
@@ -88,7 +97,7 @@ export function validateManifests(
 
   const manager = manifests.get("did-manager-service");
   assert.equal(
-    manager.dependencies["@midnight-ntwrk/midnight-did-secret-storage"],
+    manager.dependencies["@midnightntwrk/midnight-did-secret-storage"],
     version,
     "Manager must depend on the exact stable secret-storage version",
   );

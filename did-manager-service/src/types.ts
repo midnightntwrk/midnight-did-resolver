@@ -1,4 +1,4 @@
-import type { PublicJwk } from '@midnight-ntwrk/midnight-did-secret-storage';
+import type { PublicJwk } from '@midnightntwrk/midnight-did-secret-storage';
 
 export type NetworkProfile = 'standalone' | 'preprod' | 'mainnet';
 export type PayloadType = 'bytes' | 'string' | 'json';
