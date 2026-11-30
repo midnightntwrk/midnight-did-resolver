@@ -112,3 +112,50 @@ Do not dispatch image publication as a preflight test.
   The channel-aware Docker workflow has no protected release environment;
   stable npm preparation expects an `npm-release` environment that is not yet
   configured. No normal merge or publication is part of this preflight.
+
+## Release evidence to fill before approval
+
+| Evidence | Required receipt |
+| --- | --- |
+| Upstream DID RC3 | Five exact npm versions and integrities, owning tag and source SHA, ZK archive/checksum asset IDs and digest, package/archive manifest match |
+| Resolver consumer | Exact signed candidate SHA and base; frozen install and full compatibility guard; unit, coverage, lifecycle, browser, Docs and Scan run URLs at that SHA |
+| Security | Default-branch alert reconciliation and explicit disposition for each remaining release-relevant finding under #109 and #137 |
+| RC images | Both exact tags and index digests, amd64/arm64 SBOM/provenance, Cosign verification, digest-pinned demo health and DID lifecycle |
+| Persistence | Manager state and profile isolation after `demo-down`/restart, backup/restore behavior, and rollback evidence without deleting custody files |
+| Stable npm | Three exact package names, packed tarball hashes, fresh consumer installs/exports, published upstream stable versions, provenance and dist-tag receipts |
+| Approval | Code-owner/release review, protected-source SHA, npm/GHCR scope owners and environment reviewers, separate publication approval |
+
+### npm bootstrap and Trusted Publisher owners
+
+The three desired Resolver package names are
+`@midnightntwrk/midnight-did-secret-storage`,
+`@midnightntwrk/midnight-did-resolver-service`, and
+`@midnightntwrk/midnight-did-manager-service`; all were unavailable on npmjs
+at `1.0.0` on 2026-11-30. The npm organization administrators who operate the
+`@midnightntwrk` scope own first-package creation, package publishing access,
+and a Trusted Publisher connection for **each** package. The Resolver repository
+administrators own the protected `npm-release` GitHub environment, reviewers,
+workflow permissions and exact source branch. Identity release maintainers own
+the packed payload/consumer evidence and the publication go/no-go. The
+individual npm organization administrator and package-publisher bindings have
+not been verified; do not infer them from GitHub repository access.
+
+The local, unmerged stable npm preparation branch still names the old scope,
+uses `MIDNIGHTCI_NPMJS_TOKEN`, and has no configured `npm-release` environment
+on GitHub. Before direct new-scope publication, change the three package names,
+internal dependency, publisher inventory and docs together; add an exact
+`repository.url` to each publishable manifest; and verify scope access and
+the chosen first-publish/bootstrap path. For Trusted Publishing, configure the
+GitHub repository `midnightntwrk/midnight-did-resolver`, workflow filename
+`release-npm.yml`, and protected environment `npm-release` in each package's
+npm settings. Grant the exact publish and dist-tag actions used by the workflow.
+The workflow needs `id-token: write` and a compatible npm CLI. The current
+workspace `packageManager` is npm 10.9.11; npm's documented minimum is 11.5.1
+for Trusted Publishing and 11.21.0 for OIDC dist-tag operations. Pin and test
+the release job's actual CLI before replacing token authentication. These are
+approval/setup gates, not evidence that a package or publisher already exists.
+
+See [npm Trusted Publishers](https://docs.npmjs.com/trusted-publishers/) for
+the current OIDC, workflow filename, environment, repository URL, and dist-tag
+requirements. Keep bootstrap and stable publication as separately authorized
+steps; no guessed version or tag may be published from this checklist.
