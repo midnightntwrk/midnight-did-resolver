@@ -18,7 +18,9 @@ workflow records each packed tarball, version, and SHA-1; rejects unexpected
 names and duplicates; uploads the three immutable assets; and verifies the
 registry SHA-1 before adding `latest`. It refuses to publish if an existing
 version has different contents. The packed assets and registry metadata need
-human inspection before approval.
+human inspection before approval. The **first stable `1.0.0` publish** must
+occur in this protected OIDC workflow with `--provenance`; do not use the
+stable tarballs for account-backed package creation.
 
 ## Ownership and settings to establish
 
@@ -32,6 +34,7 @@ package, configure a GitHub Actions Trusted Publisher with:
 | Repository | `midnight-did-resolver` |
 | Workflow filename | `release-npm.yml` |
 | Environment | `npm-release` |
+| Allowed actions | Direct `npm publish` and `npm dist-tag` only; staging permission is inherent |
 
 The resolver repository administrator must create and protect the
 `npm-release` GitHub environment, set appropriate required reviewers, and
@@ -42,17 +45,30 @@ release path. The workspace's npm 10.9.11 pin remains for development; the
 release job explicitly installs the CLI needed for OIDC publishing and
 `dist-tag` operations.
 
-The first publish of each new package needs a separate bootstrap by an
-authorized npm organization maintainer because the Trusted Publisher mapping
-cannot be established until the package exists. After the stable source,
-upstream, and package contents are approved, use the *same* checked release
-tarballs under the workflow's `staging-1-0-0` tag. Record the asset hashes and
-registry `dist.shasum` values, then configure the four-field Trusted Publisher
-mapping for every package. Confirm the mappings and GitHub environment before
-the normal workflow is dispatched. Its preflight will verify that the existing
-package versions have identical tarballs and can then promote `latest` with
-OIDC. If any bootstrap tarball differs, stop and resolve the mismatch; npm
-versions cannot be overwritten.
+The first publish of each new package needs a separate **approved bootstrap
+prerelease** because npm requires a package to exist before its Trusted
+Publisher can be configured. Prepare and review a minimal, clearly marked
+`0.0.0-bootstrap.0` tarball for each exact package name; verify its manifest,
+files, and hash before publication. An npm organization member with package
+creation and publish rights must publish each bootstrap package under the
+non-latest `bootstrap` dist-tag using interactive account authentication and
+2FA (or an explicitly approved, narrowly scoped granular token with the
+required publishing permission and 2FA setting). Verify the registry version,
+`bootstrap` tag, tarball hash, public access, and absence of a bootstrap
+`latest` tag. Keep the bootstrap receipts separate from the real release
+assets. **No `1.0.0` version is published in this step.**
+
+After bootstrap, an npm maintainer with package write access and account 2FA
+must configure the exact Trusted Publisher mapping for every package. Enable
+direct publish and dist-tag rights for this workflow; do not grant unrelated
+permissions. Confirm each mapping and the protected GitHub environment before
+dispatch. The first OIDC publish must validate the mapping within npm's
+two-day window. The protected workflow will then publish each real `1.0.0`
+tarball with OIDC and provenance under `staging-1-0-0`, verify the registry
+SHA-1, and promote `latest` with OIDC dist-tag operations. If an existing
+stable version differs from the approved tarball, stop; npm versions cannot
+be overwritten. After the OIDC release is verified, remove temporary
+bootstrap publishing credentials and restrict traditional token access.
 
 Release maintainers must supply the approval receipt and verify the stable DID
 upstream versions and artifacts first. No bootstrap or normal workflow has
