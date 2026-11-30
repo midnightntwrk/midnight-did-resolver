@@ -58,5 +58,20 @@ Release maintainers must supply the approval receipt and verify the stable DID
 upstream versions and artifacts first. No bootstrap or normal workflow has
 been run by this draft.
 
+## Ledger/WASM cohort hold
+
+This branch still consumes the published DID RC2 cohort and pins
+`@midnightntwrk/ledger-v9@1.0.0` in both the secret-storage manifest and root
+override. The lockfile resolves one Ledger 9 1.0.0 instance. The staged DID
+Schnorr RC3 dependency reportedly requires Ledger 9 1.0.2, but RC3 is not yet
+published for independent registry verification. Do not change only the
+resolver override: first confirm the published stable DID API and Schnorr
+manifests, then update the resolver's direct dependencies, override,
+compatibility check, and lockfile as one cohort, with integration validation.
+[Resolver issue #183](https://github.com/midnightntwrk/midnight-did-resolver/issues/183)
+tracks this coordinated bump. Dependabot PR #181 closed because its RC2-era
+lockfile conflicted with the explicit 1.0.0 override; that closure did not
+reject the Ledger 9 security fixes.
+
 See [npm's Trusted Publishers documentation](https://docs.npmjs.com/trusted-publishers/)
 for the npm-side setup and CLI requirements.
