@@ -76,7 +76,11 @@ tarball with OIDC and provenance under `staging-1-0-0`, verify the registry
 SHA-1, and promote `latest` with OIDC dist-tag operations. If a publish fails
 partway through the three packages, stop for an explicit recovery and
 provenance review; the workflow cannot be rerun automatically over an existing
-version. npm versions cannot be overwritten. After the OIDC release is
+version. A separately authorized recovery must verify, for each existing
+version, its exact package coordinate and tarball bytes, npm provenance signer
+and protected workflow identity, source `main` ref and SHA, and the specific
+signed run attempt. Do not relax the workflow preflight based only on matching
+`dist.shasum`. npm versions cannot be overwritten. After the OIDC release is
 verified, remove temporary bootstrap publishing credentials and restrict
 traditional token access.
 
