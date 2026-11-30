@@ -111,6 +111,21 @@ tests; do not run these concurrently with another worker's local infrastructure.
 Run `npm run test:playwright-browser` for browser/config/runner regression tests
 without starting Docker or downloading a browser.
 
+For a shared Docker daemon with exhausted automatic bridge address pools, set
+`DID_MANAGER_TEST_IPAM_SUBNET` to a verified unused CIDR range before running
+the strict standalone E2E test. Check existing Docker subnets and host routes
+first. The opt-in `standalone.ipam.yml` overlay changes only default-network
+IPAM; the isolated Compose project, services, ports, health checks, assertions,
+and project cleanup are unchanged. Without the variable, ordinary automatic
+allocation is used.
+
+The manager's published DID API RC2 dependency also needs its published
+contract artifact directory selected explicitly for this local E2E run, as in
+the hosted Service E2E job: set `MIDNIGHT_DID_ZK_CONFIG_PATH` to the absolute
+`node_modules/@midnightntwrk/midnight-did-contract/dist/managed/did` path.
+That directory contains `compiler/contract-info.json`; selecting it does not
+alter the package or artifacts.
+
 Open:
 - UI: `http://127.0.0.1:3010/`
 - API docs: `http://127.0.0.1:3010/docs`

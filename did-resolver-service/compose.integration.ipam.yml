@@ -1,0 +1,7 @@
+# Opt-in local test overlay for Docker daemons with exhausted automatic pools.
+# Set RESOLVER_TEST_IPAM_INTEGRATION_SUBNET to a verified unused subnet.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${RESOLVER_TEST_IPAM_INTEGRATION_SUBNET:?required}

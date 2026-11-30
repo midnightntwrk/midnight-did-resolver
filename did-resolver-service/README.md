@@ -130,3 +130,14 @@ Integration tests use compose + Testcontainers and now enforce cleanup via:
 - fallback `docker compose down --volumes --remove-orphans`
 
 This reduces dangling containers/volumes after failures.
+
+On a shared Docker daemon whose automatic bridge address pools are exhausted,
+the strict tests can opt into explicit IPAM subnets. Set
+`RESOLVER_TEST_IPAM_INTEGRATION_SUBNET` and
+`RESOLVER_TEST_IPAM_E2E_SUBNET` to **different, verified unused** CIDR ranges
+before running `./run.sh resolver --strict`. Check both against existing Docker
+network subnets and host routes first. The opt-in Compose overlays change only
+the default network's IPAM configuration; service images, ports, health checks,
+test assertions, project names, and per-run cleanup remain the same. Without
+these variables, the ordinary Compose files and automatic Docker allocation
+are used.
