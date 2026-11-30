@@ -121,25 +121,21 @@ jobs:
             status=$?
             set -e
             if [[ "${status}" == "0" ]]; then
-              remote="$(node -e 'let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d)))' <<<"${output}")"
-              [[ "${remote}" == "${shasum}" ]] || { echo "::error::${name}@${version} already exists with different contents"; exit 1; }
+              echo "::error::${name}@${version} already exists; stop for provenance and recovery review"
+              exit 1
             elif ! grep -Eq '(E404|404 Not Found)' <<<"${output}"; then
               echo "::error::Cannot establish registry state for ${name}@${version}: ${output}"
               exit 1
             fi
           done < "${RUNNER_TEMP}/npm-release-inventory"
 
-      - name: Publish missing packages under a staging tag
+      - name: Publish packages under a staging tag
         env:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           staging_tag="staging-${INPUT_VERSION//./-}"
           while IFS=$'\t' read -r name version tarball shasum; do
-            remote="$(npm view "${name}@${version}" dist.shasum --json --loglevel=error 2>/dev/null || true)"
-            if [[ -n "${remote}" ]]; then
-              continue
-            fi
             npm publish "${tarball}" --access public --provenance --tag "${staging_tag}"
           done < "${RUNNER_TEMP}/npm-release-inventory"
 

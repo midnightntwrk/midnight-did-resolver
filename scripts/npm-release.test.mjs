@@ -126,6 +126,10 @@ test("npm publication is manual, stable-only, protected and exact-source", () =>
   assert.ok(!JSON.stringify(workflow).includes("NODE_AUTH_TOKEN"));
   assert.ok(!JSON.stringify(workflow).includes("MIDNIGHTCI_NPMJS_TOKEN"));
   assert.ok(steps.some((step) => step.run?.includes("Unexpected package in release assets")));
+  const preflight = steps.find((step) => step.name === "Preflight all immutable package versions");
+  const publish = steps.find((step) => step.name === "Publish packages under a staging tag");
+  assert.match(preflight.run, /already exists; stop for provenance and recovery review/u);
+  assert.doesNotMatch(publish.run, /continue/u);
   const guard = workflow.jobs["validate-dispatch"].steps[0].run;
   for (const [event, type, ref, allowed] of [
     ["workflow_dispatch", "branch", "refs/heads/main", true],

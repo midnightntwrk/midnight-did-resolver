@@ -16,9 +16,11 @@ compatibility checkpoints only.
 `npm run check:npm-release` checks manifests and pack contents. The release
 workflow records each packed tarball, version, and SHA-1; rejects unexpected
 names and duplicates; uploads the three immutable assets; and verifies the
-registry SHA-1 before adding `latest`. It refuses to publish if an existing
-version has different contents. The packed assets and registry metadata need
-human inspection before approval. The **first stable `1.0.0` publish** must
+registry SHA-1 before adding `latest`. It stops if any target stable version
+already exists, regardless of contents, because equality of tarball bytes does
+not prove protected OIDC publication or provenance. The packed assets and
+registry metadata need human inspection before approval. The **first stable
+`1.0.0` publish** must
 occur in this protected OIDC workflow with `--provenance`; do not use the
 stable tarballs for account-backed package creation.
 
@@ -55,8 +57,14 @@ non-latest `bootstrap` dist-tag using interactive account authentication and
 2FA (or an explicitly approved, narrowly scoped granular token with the
 required publishing permission and 2FA setting). Verify the registry version,
 `bootstrap` tag, tarball hash, public access, and absence of a bootstrap
-`latest` tag. Keep the bootstrap receipts separate from the real release
-assets. **No `1.0.0` version is published in this step.**
+`latest` tag. The authorized npm maintainer must inspect the actual tags after
+creation: other newly bootstrapped DID packages currently expose both
+`bootstrap` and `latest` at `0.0.0-bootstrap.0`, so `--tag bootstrap` alone is
+not accepted as proof. If `latest` points to the bootstrap version, stop and
+escalate the tag correction for an approved maintainer action before any
+stable release dispatch. Do not alter DID or other legacy package tags as
+part of this resolver handoff. Keep bootstrap receipts separate from the real
+release assets. **No `1.0.0` version is published in this step.**
 
 After bootstrap, an npm maintainer with package write access and account 2FA
 must configure the exact Trusted Publisher mapping for every package. Enable
@@ -65,10 +73,12 @@ permissions. Confirm each mapping and the protected GitHub environment before
 dispatch. The first OIDC publish must validate the mapping within npm's
 two-day window. The protected workflow will then publish each real `1.0.0`
 tarball with OIDC and provenance under `staging-1-0-0`, verify the registry
-SHA-1, and promote `latest` with OIDC dist-tag operations. If an existing
-stable version differs from the approved tarball, stop; npm versions cannot
-be overwritten. After the OIDC release is verified, remove temporary
-bootstrap publishing credentials and restrict traditional token access.
+SHA-1, and promote `latest` with OIDC dist-tag operations. If a publish fails
+partway through the three packages, stop for an explicit recovery and
+provenance review; the workflow cannot be rerun automatically over an existing
+version. npm versions cannot be overwritten. After the OIDC release is
+verified, remove temporary bootstrap publishing credentials and restrict
+traditional token access.
 
 Release maintainers must supply the approval receipt and verify the stable DID
 upstream versions and artifacts first. No bootstrap or normal workflow has
