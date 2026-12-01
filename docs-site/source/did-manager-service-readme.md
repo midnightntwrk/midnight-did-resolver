@@ -1,7 +1,7 @@
 > [!NOTE]
 > This page is generated from `did-manager-service/README.md` in the repository.
 > Edit the source file instead of this generated page.
-# @midnight-ntwrk/midnight-did-manager-service
+# @midnightntwrk/midnight-did-manager-service
 
 Single-user web backend + minimal UI for managing Midnight DID lifecycle operations.
 
@@ -57,13 +57,13 @@ passphrase must also be entered again after every restart.
 
 ## Run
 
-- Dev: `npm run dev -w @midnight-ntwrk/midnight-did-manager-service`
-- Build: `npm run build -w @midnight-ntwrk/midnight-did-manager-service`
-- Start: `npm run start -w @midnight-ntwrk/midnight-did-manager-service`
-- Test: `npm run test -w @midnight-ntwrk/midnight-did-manager-service`
-- Playwright: `npm run test:e2e -w @midnight-ntwrk/midnight-did-manager-service`
-- Playwright standalone: `npm run test:e2e:standalone -w @midnight-ntwrk/midnight-did-manager-service`
-- Playwright preprod funding: `npm run test:e2e:preprod -w @midnight-ntwrk/midnight-did-manager-service`
+- Dev: `npm run dev -w @midnightntwrk/midnight-did-manager-service`
+- Build: `npm run build -w @midnightntwrk/midnight-did-manager-service`
+- Start: `npm run start -w @midnightntwrk/midnight-did-manager-service`
+- Test: `npm run test -w @midnightntwrk/midnight-did-manager-service`
+- Playwright: `npm run test:e2e -w @midnightntwrk/midnight-did-manager-service`
+- Playwright standalone: `npm run test:e2e:standalone -w @midnightntwrk/midnight-did-manager-service`
+- Playwright preprod funding: `npm run test:e2e:preprod -w @midnightntwrk/midnight-did-manager-service`
 
 ## Browser tests on NixOS or with packaged Chromium
 
@@ -102,8 +102,8 @@ commands, explicitly export the isolated cache and prepare ffmpeg first:
 ```bash
 export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$HOME/.nix-profile/bin/chromium"
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/.midnight-test/playwright-cache"
-npm exec -w @midnight-ntwrk/midnight-did-manager-service -- playwright install ffmpeg
-npm run test:e2e:standalone -w @midnight-ntwrk/midnight-did-manager-service
+npm exec -w @midnightntwrk/midnight-did-manager-service -- playwright install ffmpeg
+npm run test:e2e:standalone -w @midnightntwrk/midnight-did-manager-service
 ```
 
 No assertions, test/expectation timeouts, workers, traces, screenshots or
@@ -113,6 +113,21 @@ Chromium/Playwright version combination. Docker is still required for standalone
 tests; do not run these concurrently with another worker's local infrastructure.
 Run `npm run test:playwright-browser` for browser/config/runner regression tests
 without starting Docker or downloading a browser.
+
+For a shared Docker daemon with exhausted automatic bridge address pools, set
+`DID_MANAGER_TEST_IPAM_SUBNET` to a verified unused CIDR range before running
+the strict standalone E2E test. Check existing Docker subnets and host routes
+first. The opt-in `standalone.ipam.yml` overlay changes only default-network
+IPAM; the isolated Compose project, services, ports, health checks, assertions,
+and project cleanup are unchanged. Without the variable, ordinary automatic
+allocation is used.
+
+The manager's published DID API RC2 dependency also needs its published
+contract artifact directory selected explicitly for this local E2E run, as in
+the hosted Service E2E job: set `MIDNIGHT_DID_ZK_CONFIG_PATH` to the absolute
+`node_modules/@midnightntwrk/midnight-did-contract/dist/managed/did` path.
+That directory contains `compiler/contract-info.json`; selecting it does not
+alter the package or artifacts.
 
 Open:
 - UI: `http://127.0.0.1:3010/`

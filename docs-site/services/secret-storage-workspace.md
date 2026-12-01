@@ -40,7 +40,7 @@ Shows each stored key with:
 
 ## HD derivation model
 
-The manager uses the shared seed model from `@midnight-ntwrk/midnight-did-secret-storage`.
+The manager uses the shared seed model from `@midnightntwrk/midnight-did-secret-storage`.
 
 ### Inputs
 
@@ -75,7 +75,7 @@ The derivation identity is a tuple:
 ### Example
 
 ```ts
-import { FileSecretStore } from "@midnight-ntwrk/midnight-did-secret-storage";
+import { FileSecretStore } from "@midnightntwrk/midnight-did-secret-storage";
 
 const store = new FileSecretStore();
 await store.initialize({ location: "/tmp/secrets.json", passphrase: "dev-pass" });

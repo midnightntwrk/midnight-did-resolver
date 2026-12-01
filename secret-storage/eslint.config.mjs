@@ -46,7 +46,7 @@ export default [
             '@midnightntwrk/midnight-did',
             '@midnightntwrk/midnight-did-contract',
             '@midnightntwrk/midnight-did-api',
-            '@midnight-ntwrk/midnight-did-resolver-service',
+            '@midnightntwrk/midnight-did-resolver-service',
           ],
         },
       ],

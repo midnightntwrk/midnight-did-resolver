@@ -38,7 +38,7 @@ vi.mock('@midnightntwrk/midnight-did-domain', () => ({
   VerificationMethodType: { JsonWebKey: 'JsonWebKey' },
   createVerificationMethod: domainMock.createVerificationMethod,
 }));
-vi.mock('@midnight-ntwrk/midnight-did-secret-storage', () => secretStorageMock);
+vi.mock('@midnightntwrk/midnight-did-secret-storage', () => secretStorageMock);
 
 import {
   buildProfileConfig,

@@ -1,8 +1,8 @@
-[**@midnight-ntwrk/midnight-did-secret-storage**](../index.md)
+[**@midnightntwrk/midnight-did-secret-storage**](../index.md)
 
 ***
 
-[@midnight-ntwrk/midnight-did-secret-storage](../index.md) / SecretKeyRef
+[@midnightntwrk/midnight-did-secret-storage](../index.md) / SecretKeyRef
 
 # Type Alias: SecretKeyRef
 

@@ -8,7 +8,7 @@ COPY . /workspace/midnight-did-resolver
 
 RUN npm ci --ignore-scripts --prefix /workspace/midnight-did-resolver
 
-RUN npm run build -w @midnight-ntwrk/midnight-did-manager-service --prefix /workspace/midnight-did-resolver
+RUN npm run build -w @midnightntwrk/midnight-did-manager-service --prefix /workspace/midnight-did-resolver
 
 RUN npm prune --omit=dev --ignore-scripts --prefix /workspace/midnight-did-resolver
 

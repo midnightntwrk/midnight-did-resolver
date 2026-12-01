@@ -84,13 +84,13 @@ jobs:
       - name: Install Playwright browser and dependencies
         run: |
           npx playwright install-deps chromium
-          npm run playwright:install -w @midnight-ntwrk/midnight-did-manager-service
+          npm run playwright:install -w @midnightntwrk/midnight-did-manager-service
 
       - name: Run resolver Docker integration tests
-        run: npm run test:integration -w @midnight-ntwrk/midnight-did-resolver-service
+        run: npm run test:integration -w @midnightntwrk/midnight-did-resolver-service
 
       - name: Run manager standalone browser E2E tests
-        run: npm run test:e2e:standalone -w @midnight-ntwrk/midnight-did-manager-service
+        run: npm run test:e2e:standalone -w @midnightntwrk/midnight-did-manager-service
 
       - name: Upload E2E diagnostics
         if: always()

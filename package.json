@@ -23,9 +23,9 @@
     "smoke:did-zk-release-artifacts": "node scripts/smoke-did-zk-release-artifacts.mjs",
     "build:did-jubjub-schnorr": "npm run check:did-libs",
     "build:did-prereqs": "npm run check:did-libs",
-    "build:all": "npm run build -w @midnight-ntwrk/midnight-did-secret-storage && npm run build:did-prereqs && npm run build -w @midnight-ntwrk/midnight-did-resolver-service && npm --ignore-scripts run build -w @midnight-ntwrk/midnight-did-manager-service",
+    "build:all": "npm run build -w @midnightntwrk/midnight-did-secret-storage && npm run build:did-prereqs && npm run build -w @midnightntwrk/midnight-did-resolver-service && npm --ignore-scripts run build -w @midnightntwrk/midnight-did-manager-service",
     "test:playwright-browser": "node --test scripts/playwright-browser.test.mjs",
-    "test:all": "npm run test -w @midnight-ntwrk/midnight-did-secret-storage && npm run test -w @midnight-ntwrk/midnight-did-resolver-service && npm --ignore-scripts run test -w @midnight-ntwrk/midnight-did-manager-service",
+    "test:all": "npm run test -w @midnightntwrk/midnight-did-secret-storage && npm run test -w @midnightntwrk/midnight-did-resolver-service && npm --ignore-scripts run test -w @midnightntwrk/midnight-did-manager-service",
     "coverage": "turbo run coverage --filter=./secret-storage --filter=./did-resolver-service --filter=./did-manager-service --continue",
     "ci:typescript": "npm run check:run-target-catalog && npm run lint && npm run build:all && npm run test:all",
     "docs:sync-source": "npm run docs:sync-source -w docs-site",
@@ -36,7 +36,10 @@
     "check:run-target-catalog": "node scripts/check-run-target-catalog.mjs",
     "check:demo": "./demo/run.sh config >/dev/null && npm run check:standalone-node-schemes",
     "check:standalone-node-schemes": "node scripts/check-standalone-node-schemes.mjs",
-    "test:release-policy": "node --test scripts/release-context.test.mjs scripts/release-workflow.test.mjs"
+    "test:release-policy": "node --test scripts/release-context.test.mjs scripts/release-workflow.test.mjs",
+    "check:npm-release": "node scripts/npm-release.mjs check",
+    "pack:npm-release": "node scripts/npm-release.mjs pack",
+    "test:npm-release": "node --test scripts/npm-release.test.mjs"
   },
   "dependencies": {
     "@midnight-ntwrk/contract": "npm:@midnightntwrk/midnight-did-contract@1.0.0-rc2",

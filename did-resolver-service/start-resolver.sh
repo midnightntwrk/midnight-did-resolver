@@ -16,12 +16,12 @@ case "${1:-}" in
   --dev)
     # Keep explicit dev mode for local experiments; may require a TS runner
     # compatible with ESM .js specifier imports.
-    npm run dev -w @midnight-ntwrk/midnight-did-resolver-service
+    npm run dev -w @midnightntwrk/midnight-did-resolver-service
     ;;
   --build|"")
     # Default path: compile TS and run dist for maximum compatibility.
-    npm run build -w @midnight-ntwrk/midnight-did-resolver-service
-    npm run start -w @midnight-ntwrk/midnight-did-resolver-service
+    npm run build -w @midnightntwrk/midnight-did-resolver-service
+    npm run start -w @midnightntwrk/midnight-did-resolver-service
     ;;
   *)
     echo "Usage: $0 [--build|--dev]" >&2

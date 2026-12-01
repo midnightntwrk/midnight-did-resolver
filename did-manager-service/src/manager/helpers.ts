@@ -1,7 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 
-import { FileSecretStore, type PublicJwk } from '@midnight-ntwrk/midnight-did-secret-storage';
 import { createMidnightDIDString, MidnightNetwork, parseContractAddress } from '@midnightntwrk/midnight-did';
 import * as api from '@midnightntwrk/midnight-did-api';
 import {
@@ -10,6 +9,7 @@ import {
   KeyType,
   VerificationMethodType,
 } from '@midnightntwrk/midnight-did-domain';
+import { FileSecretStore, type PublicJwk } from '@midnightntwrk/midnight-did-secret-storage';
 
 import type { ManagerConfig, SetupProfile } from '../config.js';
 

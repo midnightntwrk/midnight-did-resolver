@@ -1,8 +1,8 @@
-[**@midnight-ntwrk/midnight-did-secret-storage**](../index.md)
+[**@midnightntwrk/midnight-did-secret-storage**](../index.md)
 
 ***
 
-[@midnight-ntwrk/midnight-did-secret-storage](../index.md) / normalizePublicForLedger
+[@midnightntwrk/midnight-did-secret-storage](../index.md) / normalizePublicForLedger
 
 # Function: normalizePublicForLedger()
 

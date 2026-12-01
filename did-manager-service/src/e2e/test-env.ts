@@ -14,7 +14,10 @@ const rootDir = path.resolve(managerDir, '..');
 const infrastructureDir = path.resolve(rootDir, 'infrastructure');
 const managerEntry = path.resolve(managerDir, 'dist/index.js');
 const composeProject = `did-manager-e2e-${process.pid}-${Date.now()}`;
-const composeArgs = ['compose', '-p', composeProject, '-f', 'standalone.yml'];
+const composeArgs = [
+  'compose', '-p', composeProject, '-f', 'standalone.yml',
+  ...(process.env.DID_MANAGER_TEST_IPAM_SUBNET ? ['-f', 'standalone.ipam.yml'] : []),
+];
 
 const fundedSeed = '0000000000000000000000000000000000000000000000000000000000000001';
 

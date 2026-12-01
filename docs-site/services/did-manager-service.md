@@ -62,7 +62,7 @@ stateDiagram-v2
 ## Run
 
 ```bash
-npm run dev -w @midnight-ntwrk/midnight-did-manager-service
+npm run dev -w @midnightntwrk/midnight-did-manager-service
 ./start-manager.sh
 ./start-manager.sh --preprod
 ./start-manager.sh --mainnet

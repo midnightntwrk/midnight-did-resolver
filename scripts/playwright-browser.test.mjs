@@ -121,8 +121,8 @@ test('actual default wrapper keeps managed Chromium install and unsets caller ca
   const result = runManager({ PLAYWRIGHT_BROWSERS_PATH: cache });
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(browserCalls(result), [
-    { args: ['run', 'playwright:install', '-w', '@midnight-ntwrk/midnight-did-manager-service'], cache: null, executable: null },
-    { args: ['run', 'test:e2e:standalone', '-w', '@midnight-ntwrk/midnight-did-manager-service'], cache: null, executable: null },
+    { args: ['run', 'playwright:install', '-w', '@midnightntwrk/midnight-did-manager-service'], cache: null, executable: null },
+    { args: ['run', 'test:e2e:standalone', '-w', '@midnightntwrk/midnight-did-manager-service'], cache: null, executable: null },
   ]);
 });
 
@@ -130,9 +130,9 @@ test('actual strict run.sh manager wrapper selects ffmpeg only and preserves iso
   const result = runManager(customEnv, true);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(browserCalls(result), [
-    { args: ['exec', '-w', '@midnight-ntwrk/midnight-did-manager-service', '--', 'playwright', 'install', 'ffmpeg'],
+    { args: ['exec', '-w', '@midnightntwrk/midnight-did-manager-service', '--', 'playwright', 'install', 'ffmpeg'],
       cache, executable },
-    { args: ['run', 'test:e2e:standalone', '-w', '@midnight-ntwrk/midnight-did-manager-service'], cache, executable },
+    { args: ['run', 'test:e2e:standalone', '-w', '@midnightntwrk/midnight-did-manager-service'], cache, executable },
   ]);
 });
 

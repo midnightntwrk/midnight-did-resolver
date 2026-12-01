@@ -1,8 +1,8 @@
-[**@midnight-ntwrk/midnight-did-secret-storage**](../index.md)
+[**@midnightntwrk/midnight-did-secret-storage**](../index.md)
 
 ***
 
-[@midnight-ntwrk/midnight-did-secret-storage](../index.md) / signWithCurveKey
+[@midnightntwrk/midnight-did-secret-storage](../index.md) / signWithCurveKey
 
 # Function: signWithCurveKey()
 

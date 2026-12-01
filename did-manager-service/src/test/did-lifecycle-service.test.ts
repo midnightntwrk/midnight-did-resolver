@@ -38,7 +38,7 @@ const secretStorageMock = vi.hoisted(() => ({
   normalizePublicForLedger: vi.fn((publicJwk) => ({ x: publicJwk.x, y: publicJwk.y })),
 }));
 
-vi.mock('@midnight-ntwrk/midnight-did-secret-storage', () => secretStorageMock);
+vi.mock('@midnightntwrk/midnight-did-secret-storage', () => secretStorageMock);
 
 import {
   addAlsoKnownAs,

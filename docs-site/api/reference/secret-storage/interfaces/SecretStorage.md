@@ -1,8 +1,8 @@
-[**@midnight-ntwrk/midnight-did-secret-storage**](../index.md)
+[**@midnightntwrk/midnight-did-secret-storage**](../index.md)
 
 ***
 
-[@midnight-ntwrk/midnight-did-secret-storage](../index.md) / SecretStorage
+[@midnightntwrk/midnight-did-secret-storage](../index.md) / SecretStorage
 
 # Interface: SecretStorage
 

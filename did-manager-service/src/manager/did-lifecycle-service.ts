@@ -1,8 +1,3 @@
-import {
-  type FileSecretStore,
-  normalizePublicForLedger,
-  type PublicJwk,
-} from '@midnight-ntwrk/midnight-did-secret-storage';
 import { LedgerToDomain, parseContractAddress } from '@midnightntwrk/midnight-did';
 import * as api from '@midnightntwrk/midnight-did-api';
 import {
@@ -11,6 +6,11 @@ import {
   type VerificationMethod,
   type VerificationMethodRelationType,
 } from '@midnightntwrk/midnight-did-domain';
+import {
+  type FileSecretStore,
+  normalizePublicForLedger,
+  type PublicJwk,
+} from '@midnightntwrk/midnight-did-secret-storage';
 import type { Logger } from 'pino';
 
 import type { SetupProfile } from '../config.js';
