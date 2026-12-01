@@ -308,14 +308,20 @@ export class FileSecretStore implements SecretStorage {
 
     for (const entry of Object.values(this.store.keys)) {
       if (
-        entry.privateRecord?.kty !== "EC" ||
-        entry.privateRecord?.crv !== "Jubjub"
+        entry?.privateRecord?.crv !== "Jubjub" &&
+        entry?.publicJwk?.crv !== "Jubjub"
       ) {
         continue;
       }
 
       let privateKey: Buffer | undefined;
       try {
+        if (
+          entry.privateRecord?.kty !== "EC" ||
+          entry.privateRecord?.crv !== "Jubjub"
+        ) {
+          throw new Error("Invalid stored Jubjub private record");
+        }
         privateKey = Buffer.from(entry.privateRecord.privateKey, "base64");
         const imported = await importCurveKey({
           kty: "EC",

@@ -254,12 +254,21 @@ describe("FileSecretStore", () => {
       kty: "EC",
       crv: "Jubjub",
     });
+    const missingRecord = await store.importKey({
+      id: "missing-record-jubjub",
+      privateKey: new Uint8Array(32).fill(6),
+      kty: "EC",
+      crv: "Jubjub",
+    });
     await mutateStoredKeys(location, (stored) => {
       const publicJwk = stored.keys[legacy.keyRef].publicJwk;
       publicJwk.x = toLegacyLittleEndianCoordinate(publicJwk.x);
       publicJwk.y = toLegacyLittleEndianCoordinate(publicJwk.y!);
       stored.keys[damaged.keyRef].privateRecord.privateKey =
         null as unknown as string;
+      stored.keys[missingRecord.keyRef].privateRecord = null as unknown as {
+        privateKey: string;
+      };
     });
     const warning = vi
       .spyOn(console, "warn")
@@ -276,8 +285,11 @@ describe("FileSecretStore", () => {
       expect(await reopened.getPublicKey(damaged.keyRef)).toEqual(
         damaged.publicJwk,
       );
+      expect(await reopened.getPublicKey(missingRecord.keyRef)).toEqual(
+        missingRecord.publicJwk,
+      );
       expect(warning).toHaveBeenCalledWith(
-        "Skipped Jubjub public-key migration for 1 unimportable key(s); the entries were left unchanged.",
+        "Skipped Jubjub public-key migration for 2 unimportable key(s); the entries were left unchanged.",
       );
       expect(JSON.stringify(warning.mock.calls)).not.toContain(damaged.keyRef);
       await expectPrivateFileMode(location);
@@ -291,6 +303,7 @@ describe("FileSecretStore", () => {
       expect(
         persisted.keys[damaged.keyRef].privateRecord.privateKey,
       ).toBeNull();
+      expect(persisted.keys[missingRecord.keyRef].privateRecord).toBeNull();
 
       const reopenedAgain = new FileSecretStore();
       await reopenedAgain.initialize({ location, passphrase });
