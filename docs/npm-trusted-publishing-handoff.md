@@ -5,6 +5,19 @@ five `@midnightntwrk/midnight-did*` upstream packages at stable 1.0.0, the
 resolver release commit on `main`, and the approvals below. RC packages are
 compatibility checkpoints only.
 
+## Current setup status (2026-12-01)
+
+GitHub lists no release environments for `midnightntwrk/midnight-did-resolver`,
+so `npm-release` and its required reviewer protection are not configured.
+The public npm registry returns 404 for all three resolver package names below;
+the approved bootstrap packages and their Trusted Publisher mappings do not
+yet exist. These are release prerequisites for the repository administrator,
+SRE release owner, and npm organization maintainer. Record the bootstrap
+tarball hashes, npm tags, environment protection, Trusted Publisher mappings,
+and approver receipts in the release handoff before dispatching stable
+publication. The RC3 compatibility intake does not authorize or perform
+bootstrap publication or environment changes.
+
 ## Exact package and artifact inventory
 
 | Workspace | Public package | Required release asset |
@@ -90,18 +103,17 @@ been run by this draft.
 
 ## Ledger/WASM cohort hold
 
-This branch still consumes the published DID RC2 cohort and pins
-`@midnightntwrk/ledger-v9@1.0.0` in both the secret-storage manifest and root
-override. The lockfile resolves one Ledger 9 1.0.0 instance. The staged DID
-Schnorr RC3 dependency reportedly requires Ledger 9 1.0.2, but RC3 is not yet
-published for independent registry verification. Do not change only the
-resolver override: first confirm the published stable DID API and Schnorr
-manifests, then update the resolver's direct dependencies, override,
-compatibility check, and lockfile as one cohort, with integration validation.
+This branch consumes the published DID RC3 cohort and pins
+`@midnightntwrk/ledger-v9@1.0.2` in both the secret-storage manifest and root
+override. The stable DID cohort is still a publication prerequisite. Do not
+change only the resolver override at the stable cutover: confirm the published
+stable DID API and Schnorr manifests, then update the resolver's direct
+dependencies, override, compatibility check, and lockfile as one cohort, with
+integration validation.
 [Resolver issue #183](https://github.com/midnightntwrk/midnight-did-resolver/issues/183)
-tracks this coordinated bump. Dependabot PR #181 closed because its RC2-era
-lockfile conflicted with the explicit 1.0.0 override; that closure did not
-reject the Ledger 9 security fixes.
+tracks the stable recheck. Dependabot PR #181 closed because its RC2-era
+lockfile conflicted with the then-explicit 1.0.0 override; that closure did
+not reject the Ledger 9 security fixes now included in this RC3 intake.
 
 See [npm's Trusted Publishers documentation](https://docs.npmjs.com/trusted-publishers/)
 for the npm-side setup and CLI requirements.

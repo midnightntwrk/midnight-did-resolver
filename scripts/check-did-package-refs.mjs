@@ -11,7 +11,7 @@ const packageFiles = [
   "secret-storage/package.json",
 ];
 
-const didPackageVersion = "1.0.0-rc2";
+const didPackageVersion = "1.0.0-rc3";
 const didPackageRefs = new Map([
   ["@midnightntwrk/midnight-did", didPackageVersion],
   ["@midnightntwrk/midnight-did-api", didPackageVersion],
@@ -35,9 +35,9 @@ if (
   );
 }
 
-if (rootPackageJson.overrides?.["@midnightntwrk/ledger-v9"] !== "1.0.0") {
+if (rootPackageJson.overrides?.["@midnightntwrk/ledger-v9"] !== "1.0.2") {
   failures.push(
-    "package.json overrides.@midnightntwrk/ledger-v9 must be 1.0.0 to keep DID API wallet WASM classes on one ledger instance",
+    "package.json overrides.@midnightntwrk/ledger-v9 must be 1.0.2 to keep DID API wallet WASM classes on one ledger instance",
   );
 }
 
@@ -70,10 +70,11 @@ for (const packageFile of packageFiles) {
     "optionalDependencies",
   ]) {
     for (const [packageName, spec] of Object.entries(packageJson[field] ?? {})) {
-      const runtimeVersion = packageName.startsWith("@midnight-ntwrk/midnight-js-") ? "5.0.0"
+      const runtimeVersion = packageName.startsWith("@midnight-ntwrk/midnight-js-") ? "5.0.1"
         : packageName === "@midnight-ntwrk/compact-runtime" ? "0.21.0"
-        : ["@midnight-ntwrk/wallet-sdk-hd", "@midnight-ntwrk/wallet-sdk-address-format"].includes(packageName) ? "4.0.0"
-        : packageName === "@midnightntwrk/ledger-v9" ? "1.0.0" : null;
+        : packageName === "@midnight-ntwrk/wallet-sdk-hd" ? "4.0.0"
+        : packageName === "@midnight-ntwrk/wallet-sdk-address-format" ? "4.0.1"
+        : packageName === "@midnightntwrk/ledger-v9" ? "1.0.2" : null;
       if (runtimeVersion !== null && spec !== runtimeVersion) {
         failures.push(`${packageFile} ${field}.${packageName} must use ${runtimeVersion}`);
       }

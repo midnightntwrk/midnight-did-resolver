@@ -1,26 +1,26 @@
-# Ledger9 migration (DID 1.0.0-rc2)
+# Ledger9 migration (DID 1.0.0-rc3)
 
 This coordinated resolver/manager/secret-storage upgrade consumes the five public
 `@midnightntwrk/midnight-did{,-api,-contract,-domain,-jubjub-schnorr}` packages at
-**1.0.0-rc2**, including the contract alias. Do not use npm `latest`
+**1.0.0-rc3**, including the contract alias. Do not use npm `latest`
 (`0.0.0-bootstrap.0` in the new scope).
 Owning source: `midnightntwrk/midnight-did` commit
-`ebf0a857162148a66e8c8568b047f62d710ff2a6`, release `v1.0.0-rc2`.
+`008a8aba720d6e973bb318958c84b6676f689271`, release `v1.0.0-rc3`.
 
 ## Exact runtime profile
 
 | Component | Selected identity |
 | --- | --- |
-| DID packages/artifacts | 1.0.0-rc2, public npm/GitHub release |
+| DID packages/artifacts | 1.0.0-rc3, public npm/GitHub release |
 | Compact generated compiler | 0.36.0, compiler commit b5d9e4dfc532fe47011c4f6296e254f4853eb469 |
 | Compact language / runtime | 0.28.0 / @midnight-ntwrk/compact-runtime 0.21.0 |
-| Runtime state backend | @midnightntwrk/onchain-runtime-v4 4.0.0 (lockfile); distinct from compiler identity |
-| Compact JS / Midnight JS | 3.0.0 / 5.0.0 |
-| Ledger | @midnightntwrk/ledger-v9 1.0.0 |
-| Wallet facade / DUST | 5.0.0 / 5.0.0 |
-| Wallet HD / shielded / unshielded / address-format | 4.0.0 / 4.0.0 / 4.0.0 / 4.0.0 |
-| Wallet abstractions / capabilities | 3.0.0 / 4.0.0 |
-| Local Node / npm tested during upgrade | 24.22.1 / 11.19.1 |
+| Runtime state backend | @midnightntwrk/onchain-runtime-v4 4.0.2 (lockfile); distinct from compiler identity |
+| Compact JS / Midnight JS | 3.0.2 / 5.0.1 |
+| Ledger | @midnightntwrk/ledger-v9 1.0.2 |
+| Wallet facade / DUST | 5.0.1 / 5.1.0 |
+| Wallet HD / shielded / unshielded / address-format | 4.0.0 / 4.0.1 / 4.0.1 / 4.0.1 |
+| Wallet abstractions / capabilities | 3.0.0 / 4.0.1 |
+| Local Node / npm tested during RC3 intake | 24.14.0 / 11.9.0; frozen install with pinned npm 10.9.11 |
 | Standalone node / indexer / proof | 2.1.101 / 4.4.101 / 9.0.1 (local undeployed live flows validated) |
 | Disposable topology tooling | testcontainers 11.14.0 (SDK5 node-client optional peer requires ^11.12.0) |
 | Published ZKIR | 3.1; generated artifacts consumed, no local compiler invocation |
@@ -32,7 +32,7 @@ Ledger/WASM instance from a different package. The SDK5 network-id singleton is
 removed; use captured wallet/provider network identity.
 
 Public ZK archive SHA-256:
-`cc997da6cc56bef638e57d27eb08b9923990c64f81330e25236d85c8ad942f9f`.
+`71c95e61341291bf72ecef95a6ec028337620b4e12f1d62b74122c76031ece35`.
 `npm run smoke:did-zk-release-artifacts` independently validates package and archive
 payloads through SDK5 Node and Fetch providers with compiler integrity manifests;
 it does not mutate installed contract artifacts or compile a contract.
@@ -88,25 +88,34 @@ is not a promise that an arbitrary transaction is affordable.
 
 ## Validation status
 
-Local validation includes clean install/full installed graph, typecheck, strict
+Local validation includes a frozen install/full installed graph, strict
 light/service pipelines, unit/coverage/docs and actual public release-artifact
 smoke. The disposable Ledger9 resolver flow tests real wallet lifecycle snapshot
 restoration and DID deploy/update/resolve/deactivate through REST. Manager
 Chromium E2E covers all three signing curves, indexer-only verification, restart
 with explicit seed entry, fresh resync/explicit join/post-restart mutation and
-deactivation. Both locally built service images pass the CI-style demo runtime
-health/readiness smoke. Exact-head results and any later CI gaps are recorded on
-the draft PR; none of these claims are inferred from upstream DID tests.
+deactivation. Exact-head results and any later CI gaps are recorded on the
+intake PR; none of these claims are inferred from upstream DID tests.
 Public preprod/mainnet combinations remain unverified. See the upgrade draft PR
 for exact-head commands, evidence and final limitations. No production deployment,
 release or package publication is performed by this migration.
 
-`npm audit` also reports inherited high/critical issues in baseline test/docs
-packages; the migration does not disable audit checks or claim those advisories
-are resolved. The unchanged production high-severity gate passes. A narrowly
-scoped `dockerode@4.0.12` child override pins `uuid@11.1.1`: SDK5's optional
+`npm audit` reports one high-severity issue in development-only Vite; the
+migration does not disable audit checks or claim that advisory is resolved.
+`npm audit --omit=dev --audit-level=high` passes with no high or critical
+production findings. A narrowly scoped `dockerode@4.0.12` child override pins
+`uuid@11.1.1`: SDK5's optional
 Testcontainers11 peer otherwise introduces vulnerable UUID10. Dockerode uses
 only zero-argument CJS `v4`; that actual call site and real topology are tested.
-This is an explicit compatibility exception, not an advisory waiver. Baseline-to-
-final audit root comparison finds no new root advisories. Full audit debt remains
-tracked separately; do not interpret a passing threshold as an entirely clean audit.
+This is an explicit compatibility exception, not an advisory waiver. Full audit
+debt remains tracked separately; do not interpret a passing threshold as an
+entirely clean audit.
+
+GitHub code-scanning alerts
+[#72](https://github.com/midnightntwrk/midnight-did-resolver/security/code-scanning/72)
+and [#73](https://github.com/midnightntwrk/midnight-did-resolver/security/code-scanning/73)
+remain open against the published `main` lockfile's `brace-expansion@5.0.9`.
+The current `develop` lockfile and this RC3 intake select `5.1.0`, `2.1.8`,
+and `1.1.22` at their respective paths; none is the alerted `5.0.9`.
+The alerts require promotion/rescan of the actual `main` source before closure.
+This is separate from the development-only Vite audit finding above.
