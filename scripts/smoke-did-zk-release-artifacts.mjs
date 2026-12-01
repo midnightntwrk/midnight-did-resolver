@@ -6,8 +6,8 @@ import { promisify } from "node:util";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
-import { FetchZkConfigProvider } from "@midnight-ntwrk/midnight-js-fetch-zk-config-provider";
-import { NodeZkConfigProvider } from "@midnight-ntwrk/midnight-js-node-zk-config-provider";
+import { FetchZkConfigProvider } from "@midnightntwrk/midnight-js-fetch-zk-config-provider";
+import { NodeZkConfigProvider } from "@midnightntwrk/midnight-js-node-zk-config-provider";
 
 const execFileAsync = promisify(execFile);
 const require = createRequire(import.meta.url);

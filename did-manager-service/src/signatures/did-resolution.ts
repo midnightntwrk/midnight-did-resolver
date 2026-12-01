@@ -1,4 +1,3 @@
-import { indexerPublicDataProvider } from '@midnight-ntwrk/midnight-js-indexer-public-data-provider';
 import {
   MidnightDIDResolver,
   type MidnightDIDString,
@@ -9,6 +8,7 @@ import {
 } from '@midnightntwrk/midnight-did';
 import * as api from '@midnightntwrk/midnight-did-api';
 import type { PublicJwk } from '@midnightntwrk/midnight-did-secret-storage';
+import { indexerPublicDataProvider } from '@midnightntwrk/midnight-js-indexer-public-data-provider';
 
 import type { SetupProfile } from '../config.js';
 import { ManagerInvalidRequestError } from '../errors.js';

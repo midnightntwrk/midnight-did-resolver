@@ -42,7 +42,6 @@
     "test:npm-release": "node --test scripts/npm-release.test.mjs"
   },
   "dependencies": {
-    "@midnight-ntwrk/contract": "npm:@midnightntwrk/midnight-did-contract@1.0.0-rc3",
     "@midnightntwrk/midnight-did": "1.0.0-rc3",
     "@midnightntwrk/midnight-did-api": "1.0.0-rc3",
     "@midnightntwrk/midnight-did-contract": "1.0.0-rc3",
@@ -50,9 +49,9 @@
     "@midnightntwrk/midnight-did-jubjub-schnorr": "1.0.0-rc3"
   },
   "overrides": {
-    "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "5.0.1",
-    "@midnight-ntwrk/midnight-js-types": "5.0.1",
-    "@midnight-ntwrk/wallet-sdk-hd": "4.0.0",
+    "@midnightntwrk/midnight-js-indexer-public-data-provider": "5.0.1",
+    "@midnightntwrk/midnight-js-types": "5.0.1",
+    "@midnightntwrk/wallet-sdk-hd": "4.0.0",
     "dockerode@4.0.12": {
       "uuid": "11.1.1"
     },
@@ -77,8 +76,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.28.0",
-    "@midnight-ntwrk/midnight-js-fetch-zk-config-provider": "5.0.1",
-    "@midnight-ntwrk/midnight-js-node-zk-config-provider": "5.0.1",
+    "@midnightntwrk/midnight-js-fetch-zk-config-provider": "5.0.1",
+    "@midnightntwrk/midnight-js-node-zk-config-provider": "5.0.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^22.20.4",
     "@typescript-eslint/eslint-plugin": "^8.70.0",

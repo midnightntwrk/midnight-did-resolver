@@ -97,6 +97,21 @@ test("publication metadata and exact internal dependency are mandatory", (t) => 
   assert.throws(() => validateManifests(root), /Trusted Publisher repository/u);
 });
 
+test("canonical DID contract remains pinned without the legacy alias", (t) => {
+  const root = fixture();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mutate(root, "package.json", (manifest) => {
+    delete manifest.dependencies["@midnightntwrk/midnight-did-contract"];
+  });
+  assert.throws(() => validateManifests(root), /Canonical contract dependency/u);
+  mutate(root, "package.json", (manifest) => {
+    manifest.dependencies["@midnightntwrk/midnight-did-contract"] = "1.0.0-rc3";
+    manifest.dependencies["@midnight-ntwrk/contract"] =
+      "npm:@midnightntwrk/midnight-did-contract@1.0.0-rc3";
+  });
+  assert.throws(() => validateManifests(root), /Legacy contract alias/u);
+});
+
 test("npm publication is manual, stable-only, protected and exact-source", () => {
   const workflow = parse(
     readFileSync(

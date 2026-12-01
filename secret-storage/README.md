@@ -46,7 +46,7 @@ Reusable encrypted secret storage for Midnight DID key lifecycle operations.
 
 | Library | Used for | Why it matters |
 |---|---|---|
-| `@midnight-ntwrk/wallet-sdk-hd` | Seed-to-HD derivation | Provides Midnight-compatible account/role/index key derivation primitives |
+| `@midnightntwrk/wallet-sdk-hd` | Seed-to-HD derivation | Provides Midnight-compatible account/role/index key derivation primitives |
 | `@midnightntwrk/ledger-v9` | Ledger9 Compact-field constraints | Supplies the field bound used for ledger representability checks |
 | `@midnightntwrk/midnight-did-jubjub-schnorr` | Jubjub primitives | Owning-package public-key derivation, signature encoding, signing and verification |
 
@@ -226,7 +226,7 @@ Primary entry points:
 | Step | Function(s) | Package / primitive | Source file |
 |---|---|---|---|
 | Seed validation and parsing | `SeedSchema`, `parseSeed`, `seedToBuffer` | `zod`, Node buffer handling | `src/seed.ts` |
-| HD metadata derivation | `deriveMetadataKey` | `@midnight-ntwrk/wallet-sdk-hd` (`HDWallet`, fixed numeric role `4`) | `src/hd-derivation.ts` |
+| HD metadata derivation | `deriveMetadataKey` | `@midnightntwrk/wallet-sdk-hd` (`HDWallet`, fixed numeric role `4`) | `src/hd-derivation.ts` |
 | Deterministic expansion | `hkdfSync` with salt/info contract | Node `crypto` HKDF | `src/hd-derivation.ts` |
 | Curve-specific private shaping | `deriveCurvePrivateFromSeed`, `normalizeP256Private` | bigint math + curve rules | `src/hd-derivation.ts` |
 | Key import/materialization | `importCurveKey` | Node crypto + Jubjub logic | `src/curve-support.ts` |
