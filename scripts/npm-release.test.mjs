@@ -46,7 +46,7 @@ test("current RC dependency cohort is pack-ready but not stable-release eligible
   t.after(() => rmSync(root, { recursive: true, force: true }));
   assert.deepEqual(validateManifests(root), {
     version: "1.0.0",
-    upstreamVersion: "1.0.0-rc3",
+    upstreamVersion: "1.0.0-rc4",
   });
   assert.throws(
     () => validateManifests(root, { requireStableUpstream: true }),
@@ -63,7 +63,7 @@ test("matching stable dependency cohort is stable-release eligible", (t) => {
   ]) {
     const fullPath = join(root, path);
     const updated = readFileSync(fullPath, "utf8").replaceAll(
-      "1.0.0-rc3",
+      "1.0.0-rc4",
       "1.0.0",
     );
     writeFileSync(fullPath, updated);
@@ -105,9 +105,9 @@ test("canonical DID contract remains pinned without the legacy alias", (t) => {
   });
   assert.throws(() => validateManifests(root), /Canonical contract dependency/u);
   mutate(root, "package.json", (manifest) => {
-    manifest.dependencies["@midnightntwrk/midnight-did-contract"] = "1.0.0-rc3";
+    manifest.dependencies["@midnightntwrk/midnight-did-contract"] = "1.0.0-rc4";
     manifest.dependencies["@midnight-ntwrk/contract"] =
-      "npm:@midnightntwrk/midnight-did-contract@1.0.0-rc3";
+      "npm:@midnightntwrk/midnight-did-contract@1.0.0-rc4";
   });
   assert.throws(() => validateManifests(root), /Legacy contract alias/u);
 });
