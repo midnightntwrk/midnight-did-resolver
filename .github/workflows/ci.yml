@@ -40,6 +40,9 @@ jobs:
       - name: Test non-publishing release policy
         run: npm run test:release-policy
 
+      - name: Test npm release artifact policy
+        run: npm run test:npm-release
+
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
 
@@ -53,6 +56,9 @@ jobs:
 
       - name: Run light strict validation
         run: ./run.sh --light --strict
+
+      - name: Check npm package contents
+        run: npm run check:npm-release
 
       - name: Build documentation
         run: ./run.sh docs

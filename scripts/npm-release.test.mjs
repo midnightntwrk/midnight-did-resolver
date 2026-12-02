@@ -242,6 +242,12 @@ test("npm publication is manual, stable-only, protected and exact-source", () =>
   const publish = publishSteps.find((step) => step.name === "Publish packages under a staging tag");
   assert.match(preflight.run, /already exists; stop for provenance and recovery review/u);
   assert.doesNotMatch(publish.run, /continue/u);
+  const ci = parse(
+    readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8"),
+  );
+  const ciSteps = ci.jobs.validate.steps;
+  assert.ok(ciSteps.some((step) => step.run === "npm run test:npm-release"));
+  assert.ok(ciSteps.some((step) => step.run === "npm run check:npm-release"));
   const guard = workflow.jobs["validate-dispatch"].steps[0].run;
   for (const [event, type, ref, allowed] of [
     ["workflow_dispatch", "branch", "refs/heads/main", true],
