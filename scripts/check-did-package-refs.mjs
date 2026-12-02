@@ -11,7 +11,7 @@ const packageFiles = [
   "secret-storage/package.json",
 ];
 
-const didPackageVersion = "1.0.0-rc3";
+const didPackageVersion = "1.0.0-rc4";
 const didPackageRefs = new Map([
   ["@midnightntwrk/midnight-did", didPackageVersion],
   ["@midnightntwrk/midnight-did-api", didPackageVersion],
@@ -20,10 +20,10 @@ const didPackageRefs = new Map([
   ["@midnightntwrk/midnight-did-jubjub-schnorr", didPackageVersion],
 ]);
 const scopeMigratedRefs = new Map([
-  ["@midnightntwrk/midnight-js-indexer-public-data-provider", "5.0.1"],
-  ["@midnightntwrk/midnight-js-types", "5.0.1"],
-  ["@midnightntwrk/midnight-js-fetch-zk-config-provider", "5.0.1"],
-  ["@midnightntwrk/midnight-js-node-zk-config-provider", "5.0.1"],
+  ["@midnightntwrk/midnight-js-indexer-public-data-provider", "5.0.3"],
+  ["@midnightntwrk/midnight-js-types", "5.0.3"],
+  ["@midnightntwrk/midnight-js-fetch-zk-config-provider", "5.0.3"],
+  ["@midnightntwrk/midnight-js-node-zk-config-provider", "5.0.3"],
   ["@midnightntwrk/wallet-sdk-address-format", "4.0.1"],
   ["@midnightntwrk/wallet-sdk-hd", "4.0.0"],
 ]);

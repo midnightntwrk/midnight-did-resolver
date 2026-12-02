@@ -27,15 +27,15 @@
     "@fastify/swagger": "^9.9.5",
     "@fastify/swagger-ui": "^6.1.5",
     "@midnight-ntwrk/compact-runtime": "0.21.0",
-    "@midnightntwrk/midnight-js-indexer-public-data-provider": "5.0.1",
-    "@midnightntwrk/midnight-js-types": "5.0.1",
-    "@midnightntwrk/midnight-did": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-contract": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-domain": "1.0.0-rc3",
+    "@midnightntwrk/midnight-js-indexer-public-data-provider": "5.0.3",
+    "@midnightntwrk/midnight-js-types": "5.0.3",
+    "@midnightntwrk/midnight-did": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-contract": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-domain": "1.0.0-rc4",
     "fastify": "^5.12.8"
   },
   "devDependencies": {
-    "@midnightntwrk/midnight-did-api": "1.0.0-rc3"
+    "@midnightntwrk/midnight-did-api": "1.0.0-rc4"
   },
   "publishConfig": {
     "access": "public",

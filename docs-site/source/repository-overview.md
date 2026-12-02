@@ -12,7 +12,7 @@ It contains:
 - Secret-storage package for local key custody, signing, verification, and HD derivation.
 - VitePress documentation that can be published to GitHub Pages.
 
-The core DID contract, domain model, and TypeScript API packages remain in [`midnight-did`](https://github.com/midnightntwrk/midnight-did). This repository consumes the exact public `@midnightntwrk/*@1.0.0-rc3` Ledger9 cohort from npmjs, not npm `latest`. See the `Ledger9 compatibility and migration profile`.
+The core DID contract, domain model, and TypeScript API packages remain in [`midnight-did`](https://github.com/midnightntwrk/midnight-did). This repository consumes the exact public `@midnightntwrk/*@1.0.0-rc4` Ledger9 cohort from npmjs, not npm `latest`. See the `Ledger9 compatibility and migration profile`.
 
 > [!IMPORTANT]
 > Midnight DID 0.7.0 projects native ledger Jubjub JWK coordinates as canonical,
