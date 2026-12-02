@@ -11,7 +11,7 @@ const packageFiles = [
   "secret-storage/package.json",
 ];
 
-const didPackageVersion = "1.0.0-rc4";
+const didPackageVersion = "1.0.0";
 const didPackageRefs = new Map([
   ["@midnightntwrk/midnight-did", didPackageVersion],
   ["@midnightntwrk/midnight-did-api", didPackageVersion],

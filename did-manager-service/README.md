@@ -119,7 +119,7 @@ IPAM; the isolated Compose project, services, ports, health checks, assertions,
 and project cleanup are unchanged. Without the variable, ordinary automatic
 allocation is used.
 
-The manager's published DID API RC4 dependency also needs its published
+The manager's published DID API 1.0.0 dependency also needs its published
 contract artifact directory selected explicitly for this local E2E run, as in
 the hosted Service E2E job: set `MIDNIGHT_DID_ZK_CONFIG_PATH` to the absolute
 `node_modules/@midnightntwrk/midnight-did-contract/dist/managed/did` path.

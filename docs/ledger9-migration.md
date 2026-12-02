@@ -1,17 +1,17 @@
-# Ledger9 migration (DID 1.0.0-rc4)
+# Ledger9 migration (DID 1.0.0)
 
 This coordinated resolver/manager/secret-storage upgrade consumes the five public
 `@midnightntwrk/midnight-did{,-api,-contract,-domain,-jubjub-schnorr}` packages at
-**1.0.0-rc4**, including the canonical contract package. Use these exact versions rather
+**1.0.0**, including the canonical contract package. Use these exact versions rather
 than an npm dist-tag.
 Owning source: `midnightntwrk/midnight-did` commit
-`4fb86d6305c38845c22b9cc1e2eff4c8bb011d9a`, release `v1.0.0-rc4`.
+`1a8142ef572990c61235186f59d7820d74085501`, release `v1.0.0`.
 
 ## Exact runtime profile
 
 | Component | Selected identity |
 | --- | --- |
-| DID packages/artifacts | 1.0.0-rc4, public npm/GitHub release |
+| DID packages/artifacts | 1.0.0, public npm/GitHub release |
 | Compact generated compiler | 0.36.0, compiler commit b5d9e4dfc532fe47011c4f6296e254f4853eb469 |
 | Compact language / runtime | 0.28.0 / @midnight-ntwrk/compact-runtime 0.21.0 |
 | Runtime state backend | @midnightntwrk/onchain-runtime-v4 4.0.2 (lockfile); distinct from compiler identity |
@@ -20,7 +20,7 @@ Owning source: `midnightntwrk/midnight-did` commit
 | Wallet facade / DUST | 5.0.1 / 5.1.0 |
 | Wallet HD / shielded / unshielded / address-format | 4.0.0 / 4.0.1 / 4.0.1 / 4.0.1 |
 | Wallet abstractions / capabilities | 3.0.0 / 4.0.1 |
-| Local Node / npm tested during RC4 intake | 24.14.0 / 11.9.0; frozen `npm ci` |
+| Local Node / npm tested during stable intake | 24.14.0 / 11.9.0; frozen `npm ci` |
 | Standalone node / indexer / proof | 2.1.101 / 4.4.101 / 9.0.1 (local undeployed live flows validated) |
 | Disposable topology tooling | testcontainers 11.14.0 (SDK5 node-client optional peer requires ^11.12.0) |
 | Published ZKIR | 3.1; generated artifacts consumed, no local compiler invocation |
@@ -39,10 +39,10 @@ Ledger/WASM instance from a different package. The SDK5 network-id singleton is
 removed; use captured wallet/provider network identity.
 
 Public ZK archive SHA-256:
-`639a0de0d2bfc0e3df73c5bd590f66aa9fd295ab6b94bd696f81cc80b188303a`.
+`1a9be8ae9a3ea21381cd59c3b614d58033492c7ddeb0536f8bf0d497d7ec63a2`.
 The matching OCI bundle is
-`ghcr.io/midnightntwrk/midnight-did-zk-artifacts:1.0.0-rc4`
-(`sha256:d975ee9585588e64cab54441cab49812d0b94e57c8be77aae9888cd8aa7c0d5b`);
+`ghcr.io/midnightntwrk/midnight-did-zk-artifacts:1.0.0`
+(`sha256:cdaa0f9a88df263a37bdc2f82f3e4fda0888c2ccaa058fb18415de87d75bf0a7`);
 its archive and manifest layers match the release assets by SHA-256.
 `npm run smoke:did-zk-release-artifacts` independently validates package and archive
 payloads through SDK5 Node and Fetch providers with compiler integrity manifests;
@@ -107,7 +107,7 @@ Chromium E2E covers all three signing curves, indexer-only verification, restart
 with explicit seed entry, fresh resync/explicit join/post-restart mutation and
 deactivation. Exact-head results and any later CI gaps are recorded on the
 intake PR; none of these claims are inferred from upstream DID tests.
-For RC4, the artifact smoke matched all 12 published circuits against the
+For stable 1.0.0, the artifact smoke matched all 12 published circuits against the
 installed contract package. Five resolver Docker integration tests and three
 manager browser E2E tests passed on isolated local Ledger9 stacks, along with
 40 secret-storage tests and the docs build.
@@ -130,7 +130,7 @@ GitHub code-scanning alerts
 [#72](https://github.com/midnightntwrk/midnight-did-resolver/security/code-scanning/72)
 and [#73](https://github.com/midnightntwrk/midnight-did-resolver/security/code-scanning/73)
 remain open against the published `main` lockfile's `brace-expansion@5.0.9`.
-The current `develop` lockfile and this RC4 intake select `5.1.0`, `2.1.8`,
+The current `develop` lockfile and this stable intake select `5.1.0`, `2.1.8`,
 and `1.1.22` at their respective paths; none is the alerted `5.0.9`.
 The alerts require promotion/rescan of the actual `main` source before closure.
 This is separate from the development-only Vite audit finding above.
