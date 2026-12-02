@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createApp } from '../app.js';
+import { createApp, expectedRequestOrigin } from '../app.js';
 import { ManagerNotFoundError } from '../errors.js';
 
 describe('did-manager-service app', () => {
@@ -303,9 +303,21 @@ describe('did-manager-service app', () => {
     const sameOriginClose = await app.inject({
       method: 'POST',
       url: '/api/session/close',
-      headers: { origin: 'http://localhost:80' },
+      headers: { origin: 'http://localhost' },
     });
     expect(sameOriginClose.statusCode).toBe(200);
+    expect(manager.closeSession).toHaveBeenCalledTimes(2);
+
+    const untrustedForwardedClose = await app.inject({
+      method: 'POST',
+      url: '/api/session/close',
+      headers: {
+        host: 'localhost:3010',
+        'x-forwarded-proto': 'https',
+        origin: 'https://localhost:3010',
+      },
+    });
+    expect(untrustedForwardedClose.statusCode).toBe(403);
     expect(manager.closeSession).toHaveBeenCalledTimes(2);
 
     const contracts = await app.inject({ method: 'GET', url: '/api/contracts' });
@@ -342,6 +354,43 @@ describe('did-manager-service app', () => {
     });
 
     await app.close();
+  });
+
+  it('derives direct HTTP and HTTPS origins from the transport scheme', () => {
+    expect(expectedRequestOrigin('http', 'localhost:80')).toBe('http://localhost');
+    expect(expectedRequestOrigin('https', 'localhost:443')).toBe('https://localhost');
+    expect(expectedRequestOrigin('https', 'localhost:8443')).toBe('https://localhost:8443');
+    expect(expectedRequestOrigin('https', 'localhost/path')).toBeUndefined();
+  });
+
+  it('accepts only the explicitly configured origin behind a local HTTPS proxy', async () => {
+    const manager = { closeSession: vi.fn().mockResolvedValue({ unlocked: false }) } as any;
+    const app = await createApp(manager, undefined, { publicOrigin: 'https://localhost:8443' });
+    try {
+      const allowed = await app.inject({
+        method: 'POST',
+        url: '/api/session/close',
+        headers: {
+          host: '127.0.0.1:3010',
+          'x-forwarded-proto': 'https',
+          origin: 'https://localhost:8443',
+        },
+      });
+      expect(allowed.statusCode).toBe(200);
+      const rejected = await app.inject({
+        method: 'POST',
+        url: '/api/session/close',
+        headers: {
+          host: '127.0.0.1:3010',
+          'x-forwarded-proto': 'https',
+          origin: 'https://attacker.example',
+        },
+      });
+      expect(rejected.statusCode).toBe(403);
+      expect(manager.closeSession).toHaveBeenCalledTimes(1);
+    } finally {
+      await app.close();
+    }
   });
 
   it('maps invalid seed input to a structured 400 response', async () => {

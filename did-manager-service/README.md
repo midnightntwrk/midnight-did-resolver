@@ -212,6 +212,11 @@ Treat this directory as sensitive local state and do not commit it.
 
 - `DID_MANAGER_HOST` (default `127.0.0.1`)
 - `DID_MANAGER_PORT` (default `3010`)
+- `DID_MANAGER_PUBLIC_ORIGIN` (optional exact HTTP(S) origin for a local TLS
+  reverse proxy, such as `https://localhost:8443`). Keep the manager bound to
+  `127.0.0.1`; this setting does not authenticate remote clients or permit a
+  public deployment. The proxy must serve the browser UI from this origin.
+  Forwarded headers are not trusted for the origin check.
 - `DID_MANAGER_DATA_DIR` (default `~/.midnight-did`)
 - `DID_MANAGER_SESSION_FILE`
 - `DID_MANAGER_SECRET_FILE`
