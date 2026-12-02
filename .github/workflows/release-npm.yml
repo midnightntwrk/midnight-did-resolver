@@ -33,15 +33,16 @@ jobs:
             exit 1
           fi
 
-  publish:
-    name: Publish secret storage, resolver and manager
+  prepare:
+    name: Validate and pack unprivileged npm assets
     needs: validate-dispatch
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    environment: npm-release
     permissions:
       contents: read
-      id-token: write
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      artifact-digest: ${{ steps.upload.outputs.artifact-digest }}
     steps:
       - name: Checkout exact dispatched source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,14 +53,13 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.4.0
         with:
-          node-version: "24"
+          node-version: "24.23.0"
           package-manager-cache: false
 
-      - name: Install npm with Trusted Publishing support
+      - name: Verify bundled npm supports Trusted Publishing and dist-tags
         run: |
-          npm install --global npm@11.21.0
           node --version
-          npm --version | grep -Fx 11.21.0
+          npm --version | grep -Fx 11.21.3
 
       - name: Install the immutable dependency graph
         run: npm ci --ignore-scripts
@@ -83,38 +83,81 @@ jobs:
           npm run check:npm-release
           npm audit --omit=dev --audit-level=high
 
-      - name: Pack immutable npm assets
+      - name: Pack immutable npm assets and checksum manifest
         env:
           NPM_ASSETS_DIR: dist/release/npm
-        run: npm run pack:npm-release
+          REQUIRE_STABLE_UPSTREAM: "1"
+        run: |
+          npm run pack:npm-release
+          node scripts/npm-release.mjs manifest
 
-      - name: Upload npm package assets
+      - name: Upload immutable npm assets
+        id: upload
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: midnight-did-resolver-npm-${{ inputs.version }}
           if-no-files-found: error
-          path: dist/release/npm/*.tgz
+          path: dist/release/npm/
+          retention-days: 7
 
-      - name: Preflight all immutable package versions
+  publish:
+    name: Publish verified secret storage, resolver and manager
+    needs: [validate-dispatch, prepare]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: npm-release
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - name: Checkout exact dispatched source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.4.0
+        with:
+          node-version: "24.23.0"
+          package-manager-cache: false
+
+      - name: Verify bundled npm supports Trusted Publishing and dist-tags
+        run: |
+          node --version | grep -Fx v24.23.0
+          npm --version | grep -Fx 11.21.3
+
+      - name: Verify stable source and immutable artifact identity
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          REQUIRE_STABLE_UPSTREAM: "1"
+          ARTIFACT_ID: ${{ needs.prepare.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ needs.prepare.outputs.artifact-digest }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          : > "${RUNNER_TEMP}/npm-release-inventory"
-          for tarball in dist/release/npm/*.tgz; do
-            manifest="$(tar -xOf "${tarball}" package/package.json)"
-            name="$(node -e 'let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d).name))' <<<"${manifest}")"
-            version="$(node -e 'let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d).version))' <<<"${manifest}")"
-            case "${name}" in
-              @midnightntwrk/midnight-did-secret-storage|@midnightntwrk/midnight-did-resolver-service|@midnightntwrk/midnight-did-manager-service) ;;
-              *) echo "::error::Unexpected package in release assets: ${name}"; exit 1 ;;
-            esac
-            [[ "${version}" == "${INPUT_VERSION}" ]]
-            shasum="$(shasum -a 1 "${tarball}" | awk '{print $1}')"
-            printf '%s\t%s\t%s\t%s\n' "${name}" "${version}" "${tarball}" "${shasum}" >> "${RUNNER_TEMP}/npm-release-inventory"
-          done
-          [[ "$(wc -l < "${RUNNER_TEMP}/npm-release-inventory" | tr -d ' ')" == "3" ]]
-          [[ "$(cut -f1 "${RUNNER_TEMP}/npm-release-inventory" | sort -u | wc -l | tr -d ' ')" == "3" ]]
+          [[ "${GITHUB_REF}" == refs/heads/main ]]
+          [[ "${INPUT_VERSION}" == "$(node -p 'require("./package.json").version')" ]]
+          node scripts/npm-release.mjs verify-artifact
+
+      - name: Download exact validated artifact
+        uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact-id }}
+          path: dist/release/npm
+          merge-multiple: true
+          digest-mismatch: error
+
+      - name: Verify package checksums and preflight immutable versions
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          NPM_ASSETS_DIR: dist/release/npm
+          REQUIRE_STABLE_UPSTREAM: "1"
+        run: |
+          set -euo pipefail
+          node scripts/npm-release.mjs verify-inventory
+          node scripts/npm-release.mjs inventory-tsv > "${RUNNER_TEMP}/npm-release-inventory"
           while IFS=$'\t' read -r name version tarball shasum; do
             set +e
             output="$(npm view "${name}@${version}" dist.shasum --json --loglevel=error 2>&1)"
@@ -136,7 +179,7 @@ jobs:
           set -euo pipefail
           staging_tag="staging-${INPUT_VERSION//./-}"
           while IFS=$'\t' read -r name version tarball shasum; do
-            npm publish "${tarball}" --access public --provenance --tag "${staging_tag}"
+            npm publish "${tarball}" --access public --provenance --tag "${staging_tag}" --ignore-scripts
           done < "${RUNNER_TEMP}/npm-release-inventory"
 
       - name: Verify payloads, then promote latest tags
