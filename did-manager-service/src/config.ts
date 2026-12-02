@@ -12,6 +12,7 @@ type SetupEndpoints = {
 export type ManagerConfig = {
   host: string;
   port: number;
+  publicOrigin?: string;
   setupProfile: SetupProfile;
   sessionFilePath: string;
   secretStorePath: string;
@@ -48,6 +49,25 @@ const parseBoolean = (value: string | undefined, fallback: boolean): boolean => 
   throw new Error(`Invalid boolean value: ${value}`);
 };
 
+const parsePublicOrigin = (value: string | undefined): string | undefined => {
+  if (value === undefined) return undefined;
+  const raw = value.trim();
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error('DID_MANAGER_PUBLIC_ORIGIN must be an HTTP(S) origin.');
+  }
+  if (
+    (url.protocol !== 'http:' && url.protocol !== 'https:') ||
+    url.username || url.password || url.pathname !== '/' || url.search || url.hash ||
+    raw !== url.origin
+  ) {
+    throw new Error('DID_MANAGER_PUBLIC_ORIGIN must be an HTTP(S) origin.');
+  }
+  return url.origin;
+};
+
 const defaultDataDir = `${process.env.HOME ?? process.cwd()}/.midnight-did`;
 const parseSetupProfile = (value: string | undefined): SetupProfile => {
   const raw = value?.trim() || 'standalone';
@@ -64,6 +84,7 @@ export const loadConfig = (env: Record<string, string | undefined> = process.env
   return {
     host: env.DID_MANAGER_HOST ?? '127.0.0.1',
     port: parsePort(env.DID_MANAGER_PORT),
+    publicOrigin: parsePublicOrigin(env.DID_MANAGER_PUBLIC_ORIGIN),
     setupProfile,
     sessionFilePath,
     secretStorePath,
