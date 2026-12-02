@@ -39,8 +39,8 @@
     "@midnightntwrk/midnight-did-secret-storage": "1.0.0",
     "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "5.0.1",
     "@midnight-ntwrk/wallet-sdk-address-format": "4.0.1",
-    "@midnightntwrk/midnight-did": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-api": "1.0.0-rc3",
+    "@midnightntwrk/midnight-did": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-api": "1.0.0-rc4",
     "canonicalize": "^3.0.0",
     "fastify": "^5.12.8",
     "pino": "^10.4.0"
@@ -48,7 +48,7 @@
   "devDependencies": {
     "@midnight-ntwrk/compact-runtime": "0.21.0",
     "@midnight-ntwrk/midnight-js-types": "5.0.1",
-    "@midnightntwrk/midnight-did-contract": "1.0.0-rc3",
+    "@midnightntwrk/midnight-did-contract": "1.0.0-rc4",
     "@playwright/test": "^1.63.0"
   },
   "publishConfig": {

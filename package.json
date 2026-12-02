@@ -42,12 +42,12 @@
     "test:npm-release": "node --test scripts/npm-release.test.mjs"
   },
   "dependencies": {
-    "@midnight-ntwrk/contract": "npm:@midnightntwrk/midnight-did-contract@1.0.0-rc3",
-    "@midnightntwrk/midnight-did": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-api": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-contract": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-domain": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-jubjub-schnorr": "1.0.0-rc3"
+    "@midnight-ntwrk/contract": "npm:@midnightntwrk/midnight-did-contract@1.0.0-rc4",
+    "@midnightntwrk/midnight-did": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-api": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-contract": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-domain": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-jubjub-schnorr": "1.0.0-rc4"
   },
   "overrides": {
     "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "5.0.1",
@@ -56,11 +56,11 @@
     "dockerode@4.0.12": {
       "uuid": "11.1.1"
     },
-    "@midnightntwrk/midnight-did": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-api": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-contract": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-domain": "1.0.0-rc3",
-    "@midnightntwrk/midnight-did-jubjub-schnorr": "1.0.0-rc3",
+    "@midnightntwrk/midnight-did": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-api": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-contract": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-domain": "1.0.0-rc4",
+    "@midnightntwrk/midnight-did-jubjub-schnorr": "1.0.0-rc4",
     "fast-uri@>=3 <4": "3.1.9",
     "find-my-way": "^9.7.0",
     "@fastify/swagger-ui": "^6.1.1",
