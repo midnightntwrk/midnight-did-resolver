@@ -7,6 +7,7 @@ describe('did-manager-service config', () => {
     const cfg = loadConfig({});
     expect(cfg.host).toBe('127.0.0.1');
     expect(cfg.port).toBe(3010);
+    expect(cfg.publicOrigin).toBeUndefined();
     expect(cfg.setupProfile).toBe('standalone');
     expect(cfg.rememberUnlockedSessionDefault).toBe(false);
     expect(cfg.standalone.indexer).toContain('127.0.0.1');
@@ -60,5 +61,21 @@ describe('did-manager-service config', () => {
     expect(loadConfig({ DID_MANAGER_SETUP: 'preprod' })).not.toHaveProperty(
       'defaultSecretPassphrase',
     );
+  });
+
+  it('accepts a canonical HTTPS origin and rejects unsafe origin settings', () => {
+    expect(loadConfig({ DID_MANAGER_PUBLIC_ORIGIN: 'https://localhost:8443' }).publicOrigin)
+      .toBe('https://localhost:8443');
+    for (const invalid of [
+      'https://localhost:8443/path',
+      'https://user:pass@localhost:8443',
+      'https://localhost:8443?x=1',
+      'http://localhost:80',
+      'file:///tmp/manager',
+    ]) {
+      expect(() => loadConfig({ DID_MANAGER_PUBLIC_ORIGIN: invalid })).toThrow(
+        'DID_MANAGER_PUBLIC_ORIGIN must be an HTTP(S) origin.',
+      );
+    }
   });
 });

@@ -32,6 +32,24 @@ const baseHeaders = {
 const wrap = <T>(data: T) => ({ ok: true as const, data });
 const sleep = async (ms: number): Promise<void> => new Promise((resolve) => globalThis.setTimeout(resolve, ms));
 
+export const expectedRequestOrigin = (
+  protocol: string,
+  host: string | undefined,
+  publicOrigin?: string,
+): string | undefined => {
+  if (publicOrigin !== undefined || host === undefined) return publicOrigin;
+  try {
+    const url = new URL(`${protocol}://${host}`);
+    if (
+      (url.protocol !== 'http:' && url.protocol !== 'https:') ||
+      url.username || url.password || url.pathname !== '/' || url.search || url.hash
+    ) return undefined;
+    return url.origin;
+  } catch {
+    return undefined;
+  }
+};
+
 type KeyParams = { keyRef: string };
 type MethodParams = { methodId: string };
 type ServiceParams = { id: string };
@@ -45,7 +63,7 @@ type ServiceBody = { id: string; type: string; serviceEndpoint: ServiceEndpoint 
 type ServiceUpdateBody = { type: string; serviceEndpoint: ServiceEndpoint };
 type AlsoKnownAsBody = { value: string };
 
-export const createApp = async (manager: DidManagerService, logger?: Logger) => {
+export const createApp = async (manager: DidManagerService, logger?: Logger, options: { publicOrigin?: string } = {}) => {
   const app = Fastify({
     logger: logger === undefined ? false : undefined,
     loggerInstance: logger,
@@ -61,9 +79,7 @@ export const createApp = async (manager: DidManagerService, logger?: Logger) => 
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) return;
     const origin = request.headers.origin;
     if (origin === undefined) return;
-    const expectedOrigin = request.headers.host === undefined
-      ? undefined
-      : `http://${request.headers.host}`;
+    const expectedOrigin = expectedRequestOrigin(request.protocol, request.headers.host, options.publicOrigin);
     if (origin !== expectedOrigin) {
       return reply.code(403).send({
         ok: false,

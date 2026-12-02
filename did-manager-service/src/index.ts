@@ -11,7 +11,7 @@ export const start = async (): Promise<void> => {
     || path.join(path.dirname(cfg.sessionFilePath), 'did-manager-service.log');
   const logger = await buildLogger(logFilePath);
   const manager = new DidManagerService(cfg, logger);
-  const app = await createApp(manager, logger);
+  const app = await createApp(manager, logger, { publicOrigin: cfg.publicOrigin });
 
   logger.info({ logFilePath, setupProfile: cfg.setupProfile }, 'Starting did-manager-service');
 
