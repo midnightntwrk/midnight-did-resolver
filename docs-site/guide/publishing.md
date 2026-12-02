@@ -79,6 +79,40 @@ Reason:
 
 This keeps manual docs verification available on branches without accidentally publishing preview content as the production Pages site.
 
+## Release branch promotion and reconciliation
+
+`develop` is the integration branch and `main` is the release branch. Use a
+reviewed, squash-merged promotion PR targeting `main` for each release. The
+promotion PR must identify the exact tested `develop` source and compare its
+source tree with the proposed `main` tree; any release-only changes, including
+changelog cuts, must be explicit in that PR. Re-run the required checks against
+the actual `main`-target PR head. A tested `develop` commit does not qualify a
+different promotion commit by itself. Publication requires its own approval.
+
+Keep `CHANGELOG.md` byte-identical across the two branches after reconciliation.
+Make each release cut on `develop`. If the `main` promotion branch is based on
+`main` history rather than `develop` history, cherry-pick the cut into that
+same promotion PR; when staging a complete source snapshot, verify that it
+already contains the cut. Review both versions before merging and preserve
+historical sections during conflict resolution. If a release-only metadata
+correction is made on `main`, bring it back in the reconciliation PR before
+further release work proceeds on `develop`.
+
+Immediately after the promotion merges, open a signed PR targeting `develop`
+named `chore: attach main history after <version>`. Start it from the latest
+`develop`, merge the new `main` commit into it without squashing, and resolve
+conflicts while preserving the reviewed release tree and any subsequent
+integration work. Require `main` to be an ancestor of the PR head, compare the
+two `CHANGELOG.md` files byte for byte, and run current-base CI. Merge this
+reconciliation PR before treating new `develop` work as stable. The history
+merge records the squash promotion commit, so the next promotion starts from a
+known common ancestor.
+
+Resetting `develop` to `main` is closed as a strategy: the branch protection
+rules disallow force pushes and deletion, including for admins. A regular
+history merge through a reviewed PR preserves that protection. This policy
+does not change required checks, branch rules, tags, or registry permissions.
+
 ## Docker publication policy
 
 The channel-aware `.github/workflows/release-docker.yml` described here is the
@@ -155,14 +189,13 @@ remains a separately authorized concern.
 
 `develop` RC eligibility removes the need to promote unfinished work merely to
 obtain an RC image. It does **not** replace the stable `develop` → `main`
-review/promotion process or the reconciliation decision tracked in
-[#137](https://github.com/midnightntwrk/midnight-did-resolver/issues/137).
-Before stable approval, deliberately reconcile `main` history and changelog/release
-metadata with the candidate line; review the exact resulting `main` commit and
-retain evidence for both images. Do not equate a tested develop SHA with a later
-squashed/merged main SHA. #137 remains open for the durable promotion strategy
-and outstanding reconciliation; this workflow change neither chooses a merge
-method nor performs that reconciliation.
+review/promotion process. Follow the [release branch promotion and
+reconciliation](#release-branch-promotion-and-reconciliation) policy, review
+the exact resulting `main` commit, and retain evidence for both images. Do not
+equate a tested `develop` SHA with a later squashed/merged `main` SHA. The
+outstanding RC3 history reconciliation in
+[#137](https://github.com/midnightntwrk/midnight-did-resolver/issues/137)
+remains a separate PR before that issue can close.
 
 Publication eligibility is not release approval. Preserve signed commits,
 code-owner/release reviews, branch protections, registry permissions and all
