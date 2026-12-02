@@ -304,17 +304,25 @@ export class FileSecretStore implements SecretStorage {
 
   private async migrateJubjubPublicKeys(): Promise<boolean> {
     let migrated = false;
+    let skipped = 0;
 
     for (const entry of Object.values(this.store.keys)) {
       if (
-        entry.privateRecord.kty !== "EC" ||
-        entry.privateRecord.crv !== "Jubjub"
+        entry?.privateRecord?.crv !== "Jubjub" &&
+        entry?.publicJwk?.crv !== "Jubjub"
       ) {
         continue;
       }
 
-      const privateKey = Buffer.from(entry.privateRecord.privateKey, "base64");
+      let privateKey: Buffer | undefined;
       try {
+        if (
+          entry.privateRecord?.kty !== "EC" ||
+          entry.privateRecord?.crv !== "Jubjub"
+        ) {
+          throw new Error("Invalid stored Jubjub private record");
+        }
+        privateKey = Buffer.from(entry.privateRecord.privateKey, "base64");
         const imported = await importCurveKey({
           kty: "EC",
           crv: "Jubjub",
@@ -326,13 +334,23 @@ export class FileSecretStore implements SecretStorage {
           entry.publicJwk.x !== imported.publicJwk.x ||
           entry.publicJwk.y !== imported.publicJwk.y
         ) {
-          entry.publicJwk = imported.publicJwk;
           entry.meta.updatedAt = nowIso();
+          entry.publicJwk = imported.publicJwk;
           migrated = true;
         }
+      } catch {
+        // A damaged entry must not prevent access to other keys. Leave it intact
+        // so an operator can restore it from a backup or repair it later.
+        skipped += 1;
       } finally {
-        privateKey.fill(0);
+        privateKey?.fill(0);
       }
+    }
+
+    if (skipped > 0) {
+      console.warn(
+        `Skipped Jubjub public-key migration for ${skipped} unimportable key(s); the entries were left unchanged.`,
+      );
     }
 
     return migrated;
