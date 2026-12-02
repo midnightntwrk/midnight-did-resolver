@@ -22,7 +22,7 @@ npm ci
 npm run build:did-prereqs
 ```
 
-The TypeScript workspace consumes the exact public `@midnightntwrk/*@1.0.0-rc2` DID npm cohort, SDK5.0.0, Ledger9 1.0.0 and Compact runtime0.21.0. It does not compile DID contracts. SDK5 state is era-tagged and decoded by the owning Compact runtime. The old network-id singleton is removed in favor of captured wallet/provider identity. See [Ledger9 migration and compatibility](./ledger9-migration) for exact identities, safe cache resync and the replacement-deployment policy.
+The TypeScript workspace consumes the exact public `@midnightntwrk/*@1.0.0-rc4` DID npm cohort, the DID API's `@midnightntwrk` Midnight JS 5.0.3 dependencies, Ledger9 1.0.2 and Compact runtime0.21.0. Direct `@midnight-ntwrk` Midnight JS dependencies remain at 5.0.1. It does not compile DID contracts. SDK5 state is era-tagged and decoded by the owning Compact runtime. The old network-id singleton is removed in favor of captured wallet/provider identity. See [Ledger9 migration and compatibility](./ledger9-migration) for exact identities, safe cache resync and the replacement-deployment policy.
 
 Standalone defaults use node2.1.101, indexer4.4.101 (`/api/v4/graphql`) and proof-server9.0.1. The browser E2E harness owns unique Compose projects and never removes other standalone containers. On Nix, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(command -v chromium)` if the downloaded browser cannot use the host linker.
 

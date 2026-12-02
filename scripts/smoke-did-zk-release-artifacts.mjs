@@ -12,15 +12,15 @@ import { NodeZkConfigProvider } from "@midnight-ntwrk/midnight-js-node-zk-config
 const execFileAsync = promisify(execFile);
 const require = createRequire(import.meta.url);
 
-const VERSION = "1.0.0-rc2";
-const SOURCE_COMMIT = "ebf0a857162148a66e8c8568b047f62d710ff2a6";
-const RELEASE_SHA256 = "11569cd86240eb178ebc3aa87d5594ff5114adfc69923e64860170db1856bbef";
+const VERSION = "1.0.0-rc4";
+const SOURCE_COMMIT = "4fb86d6305c38845c22b9cc1e2eff4c8bb011d9a";
+const RELEASE_SHA256 = "639a0de0d2bfc0e3df73c5bd590f66aa9fd295ab6b94bd696f81cc80b188303a";
 const RELEASE_ARCHIVE_URL =
   process.env.MIDNIGHT_DID_ZK_RELEASE_ARCHIVE_URL ??
-  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/801306187";
+  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/821628192";
 const RELEASE_SHA256_URL =
   process.env.MIDNIGHT_DID_ZK_RELEASE_SHA256_URL ??
-  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/801306190";
+  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/821628191";
 const RELEASE_FETCH_BASE_URL =
   "https://midnight-did-release-assets.local/zk-artifacts";
 
@@ -85,7 +85,7 @@ const readExpectedArchiveSha = async () => {
     throw new Error(`Unexpected sha256 asset contents: ${shaFile}`);
   }
   if (digest.toLowerCase() !== RELEASE_SHA256) {
-    throw new Error("Checksum asset does not match the pinned public rc2 release");
+    throw new Error("Checksum asset does not match the pinned public rc4 release");
   }
   return digest.toLowerCase();
 };
