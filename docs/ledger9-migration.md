@@ -2,8 +2,8 @@
 
 This coordinated resolver/manager/secret-storage upgrade consumes the five public
 `@midnightntwrk/midnight-did{,-api,-contract,-domain,-jubjub-schnorr}` packages at
-**1.0.0-rc4**, including the contract alias. Do not use npm `latest`
-(`0.0.0-bootstrap.0` in the new scope).
+**1.0.0-rc4**, including the contract alias. Use these exact versions rather
+than an npm dist-tag.
 Owning source: `midnightntwrk/midnight-did` commit
 `4fb86d6305c38845c22b9cc1e2eff4c8bb011d9a`, release `v1.0.0-rc4`.
 
