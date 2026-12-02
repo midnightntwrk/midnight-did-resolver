@@ -19,6 +19,14 @@ const didPackageRefs = new Map([
   ["@midnightntwrk/midnight-did-domain", didPackageVersion],
   ["@midnightntwrk/midnight-did-jubjub-schnorr", didPackageVersion],
 ]);
+const scopeMigratedRefs = new Map([
+  ["@midnightntwrk/midnight-js-indexer-public-data-provider", "5.0.3"],
+  ["@midnightntwrk/midnight-js-types", "5.0.3"],
+  ["@midnightntwrk/midnight-js-fetch-zk-config-provider", "5.0.3"],
+  ["@midnightntwrk/midnight-js-node-zk-config-provider", "5.0.3"],
+  ["@midnightntwrk/wallet-sdk-address-format", "4.0.1"],
+  ["@midnightntwrk/wallet-sdk-hd", "4.0.0"],
+]);
 
 const readJson = (relativePath) =>
   JSON.parse(readFileSync(path.join(root, relativePath), "utf8"));
@@ -26,12 +34,9 @@ const readJson = (relativePath) =>
 const failures = [];
 const rootPackageJson = readJson("package.json");
 
-if (
-  rootPackageJson.dependencies?.["@midnight-ntwrk/contract"] !==
-  `npm:@midnightntwrk/midnight-did-contract@${didPackageVersion}`
-) {
+if (rootPackageJson.dependencies?.["@midnight-ntwrk/contract"] !== undefined) {
   failures.push(
-    `package.json dependencies.@midnight-ntwrk/contract must alias the ${didPackageVersion} contract package for the DID API default ZK artifact path`,
+    "package.json must use the canonical DID contract dependency, not the legacy contract alias",
   );
 }
 
@@ -43,6 +48,26 @@ if (rootPackageJson.overrides?.["@midnightntwrk/ledger-v9"] !== "1.0.2") {
 
 if (rootPackageJson.overrides?.["@midnight-ntwrk/midnight-js-network-id"] !== undefined) {
   failures.push("SDK5 uses explicit provider network identity, not the legacy network-id singleton");
+}
+
+for (const [packageName, expectedRef] of scopeMigratedRefs) {
+  const legacyName = packageName.replace("@midnightntwrk/", "@midnight-ntwrk/");
+  if (rootPackageJson.overrides?.[legacyName] !== undefined) {
+    failures.push(`package.json overrides must not pin legacy ${legacyName}`);
+  }
+  if (rootPackageJson.overrides?.[packageName] !== undefined &&
+      rootPackageJson.overrides[packageName] !== expectedRef) {
+    failures.push(`package.json overrides.${packageName} must be ${expectedRef}`);
+  }
+}
+for (const packageName of [
+  "@midnightntwrk/midnight-js-indexer-public-data-provider",
+  "@midnightntwrk/midnight-js-types",
+  "@midnightntwrk/wallet-sdk-hd",
+]) {
+  if (rootPackageJson.overrides?.[packageName] !== scopeMigratedRefs.get(packageName)) {
+    failures.push(`package.json overrides.${packageName} must pin the published new-scope cohort`);
+  }
 }
 
 for (const [packageName, expectedRef] of didPackageRefs) {
@@ -70,13 +95,15 @@ for (const packageFile of packageFiles) {
     "optionalDependencies",
   ]) {
     for (const [packageName, spec] of Object.entries(packageJson[field] ?? {})) {
-      const runtimeVersion = packageName.startsWith("@midnight-ntwrk/midnight-js-") ? "5.0.1"
-        : packageName === "@midnight-ntwrk/compact-runtime" ? "0.21.0"
-        : packageName === "@midnight-ntwrk/wallet-sdk-hd" ? "4.0.0"
-        : packageName === "@midnight-ntwrk/wallet-sdk-address-format" ? "4.0.1"
-        : packageName === "@midnightntwrk/ledger-v9" ? "1.0.2" : null;
+      const runtimeVersion = scopeMigratedRefs.get(packageName)
+        ?? (packageName === "@midnight-ntwrk/compact-runtime" ? "0.21.0"
+        : packageName === "@midnightntwrk/ledger-v9" ? "1.0.2" : null);
       if (runtimeVersion !== null && spec !== runtimeVersion) {
         failures.push(`${packageFile} ${field}.${packageName} must use ${runtimeVersion}`);
+      }
+      const canonicalName = packageName.replace("@midnight-ntwrk/", "@midnightntwrk/");
+      if (packageName !== canonicalName && scopeMigratedRefs.has(canonicalName)) {
+        failures.push(`${packageFile} ${field} must use ${canonicalName}, not ${packageName}`);
       }
       if (["@midnight-ntwrk/ledger-v8", "@midnight-ntwrk/onchain-runtime-v3", "@midnight-ntwrk/midnight-js-network-id"].includes(packageName)) {
         failures.push(`${packageFile} must not directly operate through legacy ${packageName}`);

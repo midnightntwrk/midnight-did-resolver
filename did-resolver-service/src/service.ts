@@ -1,10 +1,10 @@
 import { ContractState } from "@midnight-ntwrk/compact-runtime";
-import { indexerPublicDataProvider } from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
 import {
   MidnightDIDResolver,
   MidnightNetwork,
 } from "@midnightntwrk/midnight-did";
 import { DIDContract } from "@midnightntwrk/midnight-did-contract";
+import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
 
 import { didResolutionErrorPayload } from "./did-resolution-response.js";
 import { IndexerEndpointPolicy } from "./indexer-endpoint-policy.js";

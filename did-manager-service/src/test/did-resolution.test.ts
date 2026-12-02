@@ -1,15 +1,15 @@
 import { Buffer } from "node:buffer";
 
 import { ContractState, createConstructorContext } from '@midnight-ntwrk/compact-runtime';
-import { SerializedContractState } from '@midnight-ntwrk/midnight-js-types';
 import { DIDContract, witnesses } from '@midnightntwrk/midnight-did-contract';
+import { SerializedContractState } from '@midnightntwrk/midnight-js-types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { classifyManagerHttpError } from '../errors.js';
 import { createDidVerificationMethodResolver } from '../signatures/did-resolution.js';
 
 const query = vi.hoisted(() => vi.fn());
-vi.mock('@midnight-ntwrk/midnight-js-indexer-public-data-provider', () => ({
+vi.mock('@midnightntwrk/midnight-js-indexer-public-data-provider', () => ({
   indexerPublicDataProvider: () => ({ queryContractState: query }),
 }));
 const address = 'a'.repeat(64);

@@ -1,6 +1,6 @@
 import { hkdfSync } from "node:crypto";
 
-import { HDWallet } from "@midnight-ntwrk/wallet-sdk-hd";
+import { HDWallet } from "@midnightntwrk/wallet-sdk-hd";
 
 import { UnsupportedCurveError } from "./errors.js";
 import { seedToBuffer } from "./seed.js";

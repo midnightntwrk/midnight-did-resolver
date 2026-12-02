@@ -22,11 +22,11 @@ npm ci
 npm run build:did-prereqs
 ```
 
-The TypeScript workspace consumes the exact public `@midnightntwrk/*@1.0.0-rc4` DID npm cohort, the DID API's `@midnightntwrk` Midnight JS 5.0.3 dependencies, Ledger9 1.0.2 and Compact runtime0.21.0. Direct `@midnight-ntwrk` Midnight JS dependencies remain at 5.0.1. It does not compile DID contracts. SDK5 state is era-tagged and decoded by the owning Compact runtime. The old network-id singleton is removed in favor of captured wallet/provider identity. See [Ledger9 migration and compatibility](./ledger9-migration) for exact identities, safe cache resync and the replacement-deployment policy.
+The TypeScript workspace consumes the exact public `@midnightntwrk/*@1.0.0-rc4` DID npm cohort, the DID API's `@midnightntwrk` Midnight JS 5.0.3 dependencies, Ledger9 1.0.2 and Compact runtime0.21.0. Direct Midnight JS dependencies also use the `@midnightntwrk` 5.0.3 cohort. It does not compile DID contracts. SDK5 state is era-tagged and decoded by the owning Compact runtime. The old network-id singleton is removed in favor of captured wallet/provider identity. See [Ledger9 migration and compatibility](./ledger9-migration) for exact identities, safe cache resync and the replacement-deployment policy.
 
 Standalone defaults use node2.1.101, indexer4.4.101 (`/api/v4/graphql`) and proof-server9.0.1. The browser E2E harness owns unique Compose projects and never removes other standalone containers. On Nix, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(command -v chromium)` if the downloaded browser cannot use the host linker.
 
-The `@midnight-ntwrk/contract` npm alias in `package.json` remains aligned with the release’s `@midnightntwrk/midnight-did-contract` package version to preserve the artifact path expected by the DID API runtime.
+The root manifest pins `@midnightntwrk/midnight-did-contract` directly to the release version used by the DID API. SDK, indexer provider, ZK config provider, HD wallet and address-format dependencies use their published `@midnightntwrk` scope. Compact runtime remains at `@midnight-ntwrk/compact-runtime@0.21.0` until a compatible new-scope release is available.
 
 ## Midnight DID 0.7 migration
 

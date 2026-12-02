@@ -129,11 +129,15 @@ export function validateManifests(
       "Stable release requires the matching stable Midnight DID version",
     );
 
-  const alias = workspace.dependencies?.["@midnight-ntwrk/contract"];
   assert.equal(
-    alias,
-    `npm:@midnightntwrk/midnight-did-contract@${upstreamVersion}`,
-    "Contract alias must match the DID cohort",
+    workspace.dependencies?.["@midnightntwrk/midnight-did-contract"],
+    upstreamVersion,
+    "Canonical contract dependency must match the DID cohort",
+  );
+  assert.equal(
+    workspace.dependencies?.["@midnight-ntwrk/contract"],
+    undefined,
+    "Legacy contract alias must not be reintroduced",
   );
   return { version, upstreamVersion };
 }

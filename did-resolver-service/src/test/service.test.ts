@@ -1,5 +1,5 @@
 import { ContractState } from "@midnight-ntwrk/compact-runtime";
-import { SerializedContractState } from "@midnight-ntwrk/midnight-js-types";
+import { SerializedContractState } from "@midnightntwrk/midnight-js-types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const resolveResultMock = vi.fn();
@@ -26,7 +26,7 @@ vi.mock("@midnightntwrk/midnight-did", () => {
   };
 });
 
-vi.mock("@midnight-ntwrk/midnight-js-indexer-public-data-provider", () => ({
+vi.mock("@midnightntwrk/midnight-js-indexer-public-data-provider", () => ({
   indexerPublicDataProvider: (...args: unknown[]) => {
     providerFactoryMock(...args);
     return {

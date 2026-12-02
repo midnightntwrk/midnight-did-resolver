@@ -50,7 +50,7 @@ The manager uses the shared seed model from `@midnightntwrk/midnight-did-secret-
 
 ### Midnight package usage
 
-- `@midnight-ntwrk/wallet-sdk-hd`:
+- `@midnightntwrk/wallet-sdk-hd`:
   - `HDWallet.fromSeed(seed)`
   - `deriveKey(account, Roles.Metadata, index)`
 - `@midnight-ntwrk/ledger-v8`:

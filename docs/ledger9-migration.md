@@ -2,7 +2,7 @@
 
 This coordinated resolver/manager/secret-storage upgrade consumes the five public
 `@midnightntwrk/midnight-did{,-api,-contract,-domain,-jubjub-schnorr}` packages at
-**1.0.0-rc4**, including the contract alias. Use these exact versions rather
+**1.0.0-rc4**, including the canonical contract package. Use these exact versions rather
 than an npm dist-tag.
 Owning source: `midnightntwrk/midnight-did` commit
 `4fb86d6305c38845c22b9cc1e2eff4c8bb011d9a`, release `v1.0.0-rc4`.
@@ -15,7 +15,7 @@ Owning source: `midnightntwrk/midnight-did` commit
 | Compact generated compiler | 0.36.0, compiler commit b5d9e4dfc532fe47011c4f6296e254f4853eb469 |
 | Compact language / runtime | 0.28.0 / @midnight-ntwrk/compact-runtime 0.21.0 |
 | Runtime state backend | @midnightntwrk/onchain-runtime-v4 4.0.2 (lockfile); distinct from compiler identity |
-| Compact JS / Midnight JS | 3.0.2 / `@midnightntwrk` 5.0.3 in DID API; direct `@midnight-ntwrk` 5.0.1 |
+| Compact JS / Midnight JS | 3.0.2 / `@midnightntwrk` 5.0.3 |
 | Ledger | @midnightntwrk/ledger-v9 1.0.2 |
 | Wallet facade / DUST | 5.0.1 / 5.1.0 |
 | Wallet HD / shielded / unshielded / address-format | 4.0.0 / 4.0.1 / 4.0.1 / 4.0.1 |
@@ -24,6 +24,13 @@ Owning source: `midnightntwrk/midnight-did` commit
 | Standalone node / indexer / proof | 2.1.101 / 4.4.101 / 9.0.1 (local undeployed live flows validated) |
 | Disposable topology tooling | testcontainers 11.14.0 (SDK5 node-client optional peer requires ^11.12.0) |
 | Published ZKIR | 3.1; generated artifacts consumed, no local compiler invocation |
+
+Direct Midnight JS 5.0.3 and wallet HD/address-format dependencies use the
+published `@midnightntwrk` scope, matching the DID API's SDK cohort. The DID
+API imports `@midnightntwrk/midnight-did-contract` directly, so the former
+`@midnight-ntwrk/contract` root alias is unnecessary. The pinned
+`@midnight-ntwrk/compact-runtime@0.21.0` remains because this cohort has no
+compatible new-scope replacement for that runtime.
 
 The SDK/Compact JS graph intentionally retains internal Ledger8/onchain-runtime-v3
 packages. They do **not** establish public Ledger8 operating support. Decode SDK5

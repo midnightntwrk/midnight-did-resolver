@@ -18,7 +18,7 @@ Different curves (`Ed25519`, `Jubjub`, `P-256`) also require curve-specific priv
 
 Use a deterministic, two-stage derivation model in `secret-storage`:
 
-1. derive a Midnight metadata key from the validated seed via `@midnight-ntwrk/wallet-sdk-hd`
+1. derive a Midnight metadata key from the validated seed via `@midnightntwrk/wallet-sdk-hd`
 2. derive curve-specific private key bytes via HKDF-SHA256 and curve normalization rules
 
 Then enforce ledger compatibility when importing/using the key for DID workflows.
@@ -28,7 +28,7 @@ Then enforce ledger compatibility when importing/using the key for DID workflows
 | Step | Function(s) | Package / primitive | File |
 |---|---|---|---|
 | Seed validation | `SeedSchema`, `parseSeed`, `seedToBuffer` | `zod`, Node buffers | `secret-storage/src/seed.ts` |
-| Metadata key derivation | `deriveMetadataKey` | `@midnight-ntwrk/wallet-sdk-hd` (`HDWallet`, `Roles.Metadata`) | `secret-storage/src/hd-derivation.ts` |
+| Metadata key derivation | `deriveMetadataKey` | `@midnightntwrk/wallet-sdk-hd` (`HDWallet`, `Roles.Metadata`) | `secret-storage/src/hd-derivation.ts` |
 | HKDF expansion | `hkdfSync` with salt/info contract | Node `crypto` HKDF | `secret-storage/src/hd-derivation.ts` |
 | Curve-specific private key shaping | `deriveCurvePrivateFromSeed`, `normalizeP256Private` | curve logic + bigint math | `secret-storage/src/hd-derivation.ts` |
 | Key import + public key materialization | `importCurveKey` | Node crypto + Jubjub helpers | `secret-storage/src/curve-support.ts` |
