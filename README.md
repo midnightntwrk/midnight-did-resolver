@@ -113,9 +113,8 @@ GitHub Container Registry images are published via
 - `ghcr.io/midnightntwrk/midnight-did-resolver-service:<version>`
 - `ghcr.io/midnightntwrk/midnight-did-manager-service:<version>`
 
-The channel-aware workflow proposed for `develop` in
-[#165](https://github.com/midnightntwrk/midnight-did-resolver/issues/165) is
-**manual-only**, with required `channel` and full `version` inputs:
+The channel-aware workflow in this source is **manual-only**, with required
+`channel` and full `version` inputs:
 
 | Channel | Source branch | Version and image tags |
 | --- | --- | --- |
@@ -129,25 +128,20 @@ characters. Both images use the same version and exact dispatched source SHA,
 with default `linux/amd64,linux/arm64` builds, provenance/SBOM attestations and
 keyless digest signatures verified against the exact source workflow identity.
 
-The selected next Docker candidate is **`1.0.0-rc.1` (planned, not published)**.
-The four runtime manifests retain base `1.0.0`, not the full prerelease version.
-Stable `1.0.0` below is future illustrative usage only, requiring separate
-approval and reviewed `main` promotion; this alignment authorizes no publication.
+The proposed stable source target is **`1.0.0`**. The four runtime manifests use
+base `1.0.0`; merging this source does not publish images. A stable dispatch
+requires separate release approval after reviewed `main` promotion.
 
-Examples **only after separate release approval and installation of the changed
-workflow at the selected ref**:
+Example **only after separate release approval on the verified `main` ref**:
 
 ```bash
-gh workflow run release-docker.yml --ref develop -f channel=rc -f version=1.0.0-rc.1
 gh workflow run release-docker.yml --ref main -f channel=release -f version=1.0.0
 ```
 
-Pushes, merges and `v*` tags do not publish from refs containing the changed
-workflow. Until approved promotion updates `main`/the default branch, its older
-workflow may still have tag-triggered/main-only behavior; this PR does not deploy
-all branch copies or authorize testing them by dispatch/tag creation. Existing
-artifacts remain untouched. Source eligibility is not release authorization, and
-the security/reconciliation gates in #109/#137 remain outstanding.
+Pushes, merges and `v*` tags do not publish from refs containing this workflow.
+Confirm the workflow at the selected ref before dispatch. Existing artifacts
+remain untouched. Source eligibility is not release authorization, and the
+security/reconciliation gates in #109/#137 remain outstanding.
 
 See [Publishing](docs-site/guide/publishing.md#docker-publication-policy) for the
 transition, input contract, stable promotion/approval prerequisites and exact
