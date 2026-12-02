@@ -44,7 +44,7 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
       - name: Validate published DID references and types
-        run: npm run check:did-libs && npm ls --all && npm run typecheck:all
+        run: npm run check:did-libs && npm run test:dependency-graph && npm run check:dependency-graph && npm run typecheck:all
 
       - name: Verify published DID ZK artifacts
         env:
