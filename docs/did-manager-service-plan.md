@@ -25,7 +25,7 @@ graph TD
   Session[(Session file)]
   Secrets[(Encrypted secret store)]
   CliApi[CliDidService]
-  Api[@midnight-ntwrk/midnight-did-api]
+  Api[@midnightntwrk/midnight-did-api]
   Chain[(Midnight Node)]
   Indexer[(Indexer)]
   Proof[(Proof Server)]

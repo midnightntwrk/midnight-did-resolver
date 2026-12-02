@@ -1,4 +1,4 @@
-import * as api from '@midnight-ntwrk/midnight-did-api';
+import * as api from '@midnightntwrk/midnight-did-api';
 import type { Logger } from 'pino';
 
 type WalletFacade = api.MidnightDIDWalletContext['wallet'];

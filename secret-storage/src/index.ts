@@ -19,4 +19,4 @@ export {
   signJubjubPayloadFromSeed,
   verifyJubjubDigest,
   verifyJubjubPayload,
-} from "@midnight-ntwrk/midnight-did-jubjub-schnorr";
+} from "@midnightntwrk/midnight-did-jubjub-schnorr";

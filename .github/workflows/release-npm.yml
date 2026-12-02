@@ -1,0 +1,158 @@
+name: Release public npm packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Stable package version (X.Y.Z)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resolver-npm-release
+  cancel-in-progress: false
+
+jobs:
+  validate-dispatch:
+    name: Validate stable publication source
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Require an exact main-branch dispatch
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" != workflow_dispatch || "${REF_TYPE}" != branch || "${REF}" != refs/heads/main ]]; then
+            echo "::error::Stable npm publication requires a manual dispatch from main"
+            exit 1
+          fi
+
+  publish:
+    name: Publish secret storage, resolver and manager
+    needs: validate-dispatch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout exact dispatched source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.4.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install npm with Trusted Publishing support
+        run: |
+          npm install --global npm@11.21.0
+          node --version
+          npm --version | grep -Fx 11.21.0
+
+      - name: Install the immutable dependency graph
+        run: npm ci --ignore-scripts
+
+      - name: Validate stable versions and upstream publication
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          REQUIRE_STABLE_UPSTREAM: "1"
+        run: |
+          set -euo pipefail
+          package_version="$(node -p 'require("./package.json").version')"
+          [[ "${INPUT_VERSION}" == "${package_version}" ]]
+          node scripts/npm-release.mjs verify-upstream
+
+      - name: Run release validation
+        run: |
+          npm run test:npm-release
+          npm run test:release-policy
+          ./run.sh --light --strict
+          ./run.sh docs
+          npm run check:npm-release
+          npm audit --omit=dev --audit-level=high
+
+      - name: Pack immutable npm assets
+        env:
+          NPM_ASSETS_DIR: dist/release/npm
+        run: npm run pack:npm-release
+
+      - name: Upload npm package assets
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: midnight-did-resolver-npm-${{ inputs.version }}
+          if-no-files-found: error
+          path: dist/release/npm/*.tgz
+
+      - name: Preflight all immutable package versions
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          : > "${RUNNER_TEMP}/npm-release-inventory"
+          for tarball in dist/release/npm/*.tgz; do
+            manifest="$(tar -xOf "${tarball}" package/package.json)"
+            name="$(node -e 'let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d).name))' <<<"${manifest}")"
+            version="$(node -e 'let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d).version))' <<<"${manifest}")"
+            case "${name}" in
+              @midnightntwrk/midnight-did-secret-storage|@midnightntwrk/midnight-did-resolver-service|@midnightntwrk/midnight-did-manager-service) ;;
+              *) echo "::error::Unexpected package in release assets: ${name}"; exit 1 ;;
+            esac
+            [[ "${version}" == "${INPUT_VERSION}" ]]
+            shasum="$(shasum -a 1 "${tarball}" | awk '{print $1}')"
+            printf '%s\t%s\t%s\t%s\n' "${name}" "${version}" "${tarball}" "${shasum}" >> "${RUNNER_TEMP}/npm-release-inventory"
+          done
+          [[ "$(wc -l < "${RUNNER_TEMP}/npm-release-inventory" | tr -d ' ')" == "3" ]]
+          [[ "$(cut -f1 "${RUNNER_TEMP}/npm-release-inventory" | sort -u | wc -l | tr -d ' ')" == "3" ]]
+          while IFS=$'\t' read -r name version tarball shasum; do
+            set +e
+            output="$(npm view "${name}@${version}" dist.shasum --json --loglevel=error 2>&1)"
+            status=$?
+            set -e
+            if [[ "${status}" == "0" ]]; then
+              echo "::error::${name}@${version} already exists; stop for provenance and recovery review"
+              exit 1
+            elif ! grep -Eq '(E404|404 Not Found)' <<<"${output}"; then
+              echo "::error::Cannot establish registry state for ${name}@${version}: ${output}"
+              exit 1
+            fi
+          done < "${RUNNER_TEMP}/npm-release-inventory"
+
+      - name: Publish packages under a staging tag
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          staging_tag="staging-${INPUT_VERSION//./-}"
+          while IFS=$'\t' read -r name version tarball shasum; do
+            npm publish "${tarball}" --access public --provenance --tag "${staging_tag}"
+          done < "${RUNNER_TEMP}/npm-release-inventory"
+
+      - name: Verify payloads, then promote latest tags
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          while IFS=$'\t' read -r name version tarball shasum; do
+            remote="$(npm view "${name}@${version}" dist.shasum --json --loglevel=error | node -e 'let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d)))')"
+            [[ "${remote}" == "${shasum}" ]]
+          done < "${RUNNER_TEMP}/npm-release-inventory"
+          while IFS=$'\t' read -r name version tarball shasum; do
+            npm dist-tag add "${name}@${version}" latest
+          done < "${RUNNER_TEMP}/npm-release-inventory"
+          node scripts/npm-release.mjs verify-published
+          staging_tag="staging-${INPUT_VERSION//./-}"
+          while IFS=$'\t' read -r name version tarball shasum; do
+            npm dist-tag rm "${name}" "${staging_tag}" || true
+          done < "${RUNNER_TEMP}/npm-release-inventory"

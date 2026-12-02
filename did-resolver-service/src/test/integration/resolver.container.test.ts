@@ -17,6 +17,9 @@ const resolverDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../../",
 );
+const composeFiles = process.env.RESOLVER_TEST_IPAM_INTEGRATION_SUBNET
+  ? ["compose.integration.yml", "compose.integration.ipam.yml"]
+  : "compose.integration.yml";
 
 let containerRuntimeAvailable = true;
 let _containerRuntimeError: string | undefined;
@@ -52,10 +55,7 @@ describeIntegration("did-resolver-service docker integration", () => {
 
   beforeAll(async () => {
     projectName = `did-resolver-int-${Date.now()}`;
-    const dockerEnv = new DockerComposeEnvironment(
-      resolverDir,
-      "compose.integration.yml",
-    )
+    const dockerEnv = new DockerComposeEnvironment(resolverDir, composeFiles)
       .withProjectName(projectName)
       .withWaitStrategy("did-resolver", Wait.forHttp("/health", 3001));
 
@@ -63,7 +63,7 @@ describeIntegration("did-resolver-service docker integration", () => {
     if (!baseUrl) {
       const resolverPort = await waitForMappedPort(env, {
         cwd: resolverDir,
-        composeFile: "compose.integration.yml",
+        composeFile: composeFiles,
         projectName,
         serviceName: "did-resolver",
         internalPort: 3001,
@@ -81,7 +81,7 @@ describeIntegration("did-resolver-service docker integration", () => {
     } finally {
       cleanupComposeProject({
         cwd: resolverDir,
-        composeFile: "compose.integration.yml",
+        composeFile: composeFiles,
         projectName,
       });
     }

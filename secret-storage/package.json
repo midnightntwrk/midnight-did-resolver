@@ -1,9 +1,12 @@
 {
-  "name": "@midnight-ntwrk/midnight-did-secret-storage",
-  "version": "0.1.0",
+  "name": "@midnightntwrk/midnight-did-secret-storage",
+  "version": "1.0.0",
   "license": "Apache-2.0",
-  "private": true,
   "type": "module",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "engines": {
     "node": ">=24",
     "npm": ">=10"
@@ -34,11 +37,11 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@midnight-ntwrk/ledger-v8": "8.1.0",
-    "@midnight-ntwrk/midnight-did-domain": "0.7.0",
-    "@midnight-ntwrk/midnight-did-jubjub-schnorr": "0.7.0",
-    "@midnight-ntwrk/wallet-sdk-hd": "^3.0.2",
-    "zod": "^4.6.5"
+    "@midnightntwrk/midnight-did-domain": "1.0.0",
+    "@midnightntwrk/midnight-did-jubjub-schnorr": "1.0.0",
+    "@midnightntwrk/wallet-sdk-hd": "4.0.0",
+    "zod": "^4.6.7",
+    "@midnightntwrk/ledger-v9": "1.0.2"
   },
   "files": [
     "dist/**",
@@ -46,5 +49,10 @@
     "package.json",
     "tsconfig.json",
     "tsconfig.build.json"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/midnightntwrk/midnight-did-resolver.git",
+    "directory": "secret-storage"
+  }
 }

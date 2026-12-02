@@ -53,7 +53,7 @@ sequenceDiagram
 ## Run
 
 ```bash
-npm run dev -w @midnight-ntwrk/midnight-did-resolver-service
+npm run dev -w @midnightntwrk/midnight-did-resolver-service
 ./start-resolver.sh --preprod
 ./start-resolver.sh --mainnet
 ```

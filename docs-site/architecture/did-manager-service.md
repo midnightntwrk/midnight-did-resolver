@@ -30,7 +30,7 @@ graph TD
   HTTP[did-manager-service HTTP layer]
   Manager[Manager orchestration]
   Secrets[secret-storage]
-  API[@midnight-ntwrk/midnight-did-api]
+  API[@midnightntwrk/midnight-did-api]
   Chain[Node / Indexer / Proof Server]
   Storage[Profile state + wallet snapshots + private state DB]
 

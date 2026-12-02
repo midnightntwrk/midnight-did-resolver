@@ -17,7 +17,7 @@ Use this skill from `midnight-did-resolver` when work changes resolver runtime s
 
 - Target branch is `develop` unless instructed otherwise.
 - Use DCO/GPG for repository-facing commits: `git commit -S --signoff -m "<type>: <subject>"`.
-- Keep `@midnight-ntwrk/midnight-did-secret-storage` as the single secret-store package boundary.
+- Keep `@midnightntwrk/midnight-did-secret-storage` as the single secret-store package boundary.
 
 ## PR Gate (required before any PR)
 

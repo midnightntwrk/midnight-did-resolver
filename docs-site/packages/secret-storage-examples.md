@@ -5,7 +5,7 @@ Use `secret-storage` when you need reusable server-side key custody and derivati
 ## Initialize a file-backed store
 
 ```ts
-import { FileSecretStore } from "@midnight-ntwrk/midnight-did-secret-storage";
+import { FileSecretStore } from "@midnightntwrk/midnight-did-secret-storage";
 
 const store = new FileSecretStore();
 await store.initialize({

@@ -1,7 +1,7 @@
 import {
   decodeJubjubJwkCoordinate,
   encodeJubjubJwkCoordinate,
-} from "@midnight-ntwrk/midnight-did-domain";
+} from "@midnightntwrk/midnight-did-domain";
 import { describe, expect, it } from "vitest";
 
 describe("Midnight DID 0.7 compatibility", () => {

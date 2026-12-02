@@ -1,8 +1,8 @@
-[**@midnight-ntwrk/midnight-did-secret-storage**](../index.md)
+[**@midnightntwrk/midnight-did-secret-storage**](../index.md)
 
 ***
 
-[@midnight-ntwrk/midnight-did-secret-storage](../index.md) / VerificationFailedError
+[@midnightntwrk/midnight-did-secret-storage](../index.md) / VerificationFailedError
 
 # Class: VerificationFailedError
 

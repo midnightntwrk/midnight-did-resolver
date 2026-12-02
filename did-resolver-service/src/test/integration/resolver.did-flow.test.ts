@@ -5,15 +5,15 @@ import { fileURLToPath } from "node:url";
 import {
   createMidnightDIDString,
   parseContractAddress,
-} from "@midnight-ntwrk/midnight-did";
-import * as api from "@midnight-ntwrk/midnight-did-api";
+} from "@midnightntwrk/midnight-did";
+import * as api from "@midnightntwrk/midnight-did-api";
 import {
   createService,
   createVerificationMethod,
   CurveType,
   KeyType,
   VerificationMethodType,
-} from "@midnight-ntwrk/midnight-did-domain";
+} from "@midnightntwrk/midnight-did-domain";
 import pino from "pino";
 import {
   DockerComposeEnvironment,
@@ -24,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   cleanupComposeProject,
+  composeFileArgs,
   waitForMappedPort,
 } from "./docker-compose-utils.js";
 
@@ -34,6 +35,9 @@ const resolverDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../..",
 );
+const composeFiles = process.env.RESOLVER_TEST_IPAM_E2E_SUBNET
+  ? ["compose.e2e.yml", "compose.e2e.ipam.yml"]
+  : "compose.e2e.yml";
 
 let containerRuntimeAvailable = true;
 try {
@@ -113,7 +117,13 @@ describeDidFlow("did-resolver-service e2e DID lifecycle", () => {
 
       const ps = spawnSync(
         "docker",
-        ["compose", "-p", currentProjectName, "-f", "compose.e2e.yml", "ps"],
+        [
+          "compose",
+          "-p",
+          currentProjectName,
+          ...composeFileArgs(composeFiles),
+          "ps",
+        ],
         {
           cwd: resolverDir,
           encoding: "utf8",
@@ -128,8 +138,7 @@ describeDidFlow("did-resolver-service e2e DID lifecycle", () => {
           "compose",
           "-p",
           currentProjectName,
-          "-f",
-          "compose.e2e.yml",
+          ...composeFileArgs(composeFiles),
           "logs",
           "--no-color",
           "--tail=200",
@@ -215,7 +224,7 @@ describeDidFlow("did-resolver-service e2e DID lifecycle", () => {
         projectName = `did-resolver-e2e-${Date.now()}-${attempt}`;
         const dockerEnv = new DockerComposeEnvironment(
           resolverDir,
-          "compose.e2e.yml",
+          composeFiles,
         )
           .withProjectName(projectName)
           .withStartupTimeout(180_000)
@@ -235,7 +244,7 @@ describeDidFlow("did-resolver-service e2e DID lifecycle", () => {
           dumpComposeDiagnostics(projectName);
           cleanupComposeProject({
             cwd: resolverDir,
-            composeFile: "compose.e2e.yml",
+            composeFile: composeFiles,
             projectName,
           });
         }
@@ -251,28 +260,28 @@ describeDidFlow("did-resolver-service e2e DID lifecycle", () => {
       try {
         resolverPort = await waitForMappedPort(env, {
           cwd: resolverDir,
-          composeFile: "compose.e2e.yml",
+          composeFile: composeFiles,
           projectName,
           serviceName: "did-resolver",
           internalPort: 3001,
         });
         indexerPort = await waitForMappedPort(env, {
           cwd: resolverDir,
-          composeFile: "compose.e2e.yml",
+          composeFile: composeFiles,
           projectName,
           serviceName: "indexer",
           internalPort: 8088,
         });
         nodePort = await waitForMappedPort(env, {
           cwd: resolverDir,
-          composeFile: "compose.e2e.yml",
+          composeFile: composeFiles,
           projectName,
           serviceName: "node",
           internalPort: 9944,
         });
         proofServerPort = await waitForMappedPort(env, {
           cwd: resolverDir,
-          composeFile: "compose.e2e.yml",
+          composeFile: composeFiles,
           projectName,
           serviceName: "proof-server",
           internalPort: 6300,
@@ -304,7 +313,22 @@ describeDidFlow("did-resolver-service e2e DID lifecycle", () => {
       await api.registerForDustGeneration(
         walletCtx.wallet,
         walletCtx.unshieldedKeystore,
+        {
+          indexedBlockTime: api.createIndexerIndexedBlockTime(cfg.indexer),
+          timeoutMs: 120_000,
+        },
       );
+      // Exercise real SDK5 lifecycle serialization/restoration on this owned
+      // funded Ledger9 wallet before producing DID transactions.
+      const snapshot = await api.serializeWalletState(walletCtx);
+      expect(snapshot.transactionLifecycleState.length).toBeGreaterThan(0);
+      await walletCtx.wallet.stop();
+      walletCtx = await api.restoreWalletFromState(
+        cfg,
+        GENESIS_MINT_WALLET_SEED,
+        snapshot,
+      );
+      await api.waitForWalletSync(walletCtx);
       providers = await api.configureProviders(walletCtx, cfg);
 
       const privateState = await api.initPrivateState(providers);
@@ -330,7 +354,7 @@ describeDidFlow("did-resolver-service e2e DID lifecycle", () => {
       } finally {
         cleanupComposeProject({
           cwd: resolverDir,
-          composeFile: "compose.e2e.yml",
+          composeFile: composeFiles,
           projectName,
         });
       }

@@ -3,8 +3,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { MidnightDIDDocument } from '@midnight-ntwrk/midnight-did';
-import { FileSecretStore, type PublicJwk } from '@midnight-ntwrk/midnight-did-secret-storage';
+import type { MidnightDIDDocument } from '@midnightntwrk/midnight-did';
+import { FileSecretStore, type PublicJwk } from '@midnightntwrk/midnight-did-secret-storage';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { signPayload, verifyPayload } from '../signatures/signature-service.js';

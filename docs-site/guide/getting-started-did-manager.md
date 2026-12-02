@@ -25,6 +25,12 @@ This guide walks through the complete DID Manager flow and links each step to th
 2. Open the UI at `http://127.0.0.1:3010/wallet`.
 3. Keep the API docs open in a second tab at `http://127.0.0.1:3010/docs`.
 
+For a local HTTPS reverse proxy, keep the manager listener on `127.0.0.1` and
+set `DID_MANAGER_PUBLIC_ORIGIN` to the exact browser origin, for example
+`https://localhost:8443`. The proxy must serve the UI from that origin. The
+manager does not trust `X-Forwarded-Proto` by default and remains a localhost
+demo, not a remotely accessible control plane.
+
 ## Quick flow
 
 1. Configure profile and seed on **Wallet Setup**.
