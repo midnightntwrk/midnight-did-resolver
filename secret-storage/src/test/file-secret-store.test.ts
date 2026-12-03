@@ -9,7 +9,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { decryptJson, type EncryptedPayload, encryptJson } from "../crypto.js";
 import {
@@ -31,6 +31,7 @@ type TestStoreFile = {
     string,
     {
       publicJwk: { kty: string; crv: string; x: string; y?: string };
+      privateRecord: { privateKey: string };
     }
   >;
 };
@@ -40,9 +41,9 @@ const toLegacyLittleEndianCoordinate = (coordinate: string): string => {
   return Buffer.from(bytes).reverse().toString("base64url");
 };
 
-const rewriteJubjubCoordinatesAsLegacy = async (
+const mutateStoredKeys = async (
   location: string,
-  keyRef: string,
+  mutate: (store: TestStoreFile) => void,
 ): Promise<void> => {
   const envelope = JSON.parse(await readFile(location, "utf8")) as {
     version: 1;
@@ -51,15 +52,23 @@ const rewriteJubjubCoordinatesAsLegacy = async (
   const store = JSON.parse(
     await decryptJson(envelope.encrypted, passphrase),
   ) as TestStoreFile;
-  const publicJwk = store.keys[keyRef]?.publicJwk;
-  if (!publicJwk?.y) throw new Error("Expected a stored Jubjub public key");
-  publicJwk.x = toLegacyLittleEndianCoordinate(publicJwk.x);
-  publicJwk.y = toLegacyLittleEndianCoordinate(publicJwk.y);
+  mutate(store);
   envelope.encrypted = await encryptJson(JSON.stringify(store), passphrase);
   await writeFile(location, JSON.stringify(envelope, null, 2), {
     mode: 0o600,
   });
 };
+
+const rewriteJubjubCoordinatesAsLegacy = async (
+  location: string,
+  keyRef: string,
+): Promise<void> =>
+  mutateStoredKeys(location, (store) => {
+    const publicJwk = store.keys[keyRef]?.publicJwk;
+    if (!publicJwk?.y) throw new Error("Expected a stored Jubjub public key");
+    publicJwk.x = toLegacyLittleEndianCoordinate(publicJwk.x);
+    publicJwk.y = toLegacyLittleEndianCoordinate(publicJwk.y);
+  });
 
 const createTempPath = async (): Promise<string> => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "midnight-secret-store-"));
@@ -221,6 +230,90 @@ describe("FileSecretStore", () => {
     expect(await reopenedAgain.getPublicKey(imported.keyRef)).toEqual(
       imported.publicJwk,
     );
+  });
+
+  it("unlocks and persists valid migrations when another Jubjub key is unimportable", async () => {
+    const location = await createTempPath();
+    const store = new FileSecretStore();
+    await store.initialize({ location, passphrase });
+    const legacy = await store.importKey({
+      id: "legacy-jubjub",
+      privateKey: new Uint8Array(32).fill(9),
+      kty: "EC",
+      crv: "Jubjub",
+    });
+    const current = await store.importKey({
+      id: "current-jubjub",
+      privateKey: new Uint8Array(32).fill(7),
+      kty: "EC",
+      crv: "Jubjub",
+    });
+    const damaged = await store.importKey({
+      id: "damaged-jubjub",
+      privateKey: new Uint8Array(32).fill(8),
+      kty: "EC",
+      crv: "Jubjub",
+    });
+    const missingRecord = await store.importKey({
+      id: "missing-record-jubjub",
+      privateKey: new Uint8Array(32).fill(6),
+      kty: "EC",
+      crv: "Jubjub",
+    });
+    await mutateStoredKeys(location, (stored) => {
+      const publicJwk = stored.keys[legacy.keyRef].publicJwk;
+      publicJwk.x = toLegacyLittleEndianCoordinate(publicJwk.x);
+      publicJwk.y = toLegacyLittleEndianCoordinate(publicJwk.y!);
+      stored.keys[damaged.keyRef].privateRecord.privateKey =
+        null as unknown as string;
+      stored.keys[missingRecord.keyRef].privateRecord = null as unknown as {
+        privateKey: string;
+      };
+    });
+    const warning = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => undefined);
+    try {
+      const reopened = new FileSecretStore();
+      await reopened.initialize({ location, passphrase });
+      expect(await reopened.getPublicKey(legacy.keyRef)).toEqual(
+        legacy.publicJwk,
+      );
+      expect(await reopened.getPublicKey(current.keyRef)).toEqual(
+        current.publicJwk,
+      );
+      expect(await reopened.getPublicKey(damaged.keyRef)).toEqual(
+        damaged.publicJwk,
+      );
+      expect(await reopened.getPublicKey(missingRecord.keyRef)).toEqual(
+        missingRecord.publicJwk,
+      );
+      expect(warning).toHaveBeenCalledWith(
+        "Skipped Jubjub public-key migration for 2 unimportable key(s); the entries were left unchanged.",
+      );
+      expect(JSON.stringify(warning.mock.calls)).not.toContain(damaged.keyRef);
+      await expectPrivateFileMode(location);
+      await expectNoTempWritesLeftBehind(location);
+      const envelope = JSON.parse(await readFile(location, "utf8")) as {
+        encrypted: EncryptedPayload;
+      };
+      const persisted = JSON.parse(
+        await decryptJson(envelope.encrypted, passphrase),
+      ) as TestStoreFile;
+      expect(
+        persisted.keys[damaged.keyRef].privateRecord.privateKey,
+      ).toBeNull();
+      expect(persisted.keys[missingRecord.keyRef].privateRecord).toBeNull();
+
+      const reopenedAgain = new FileSecretStore();
+      await reopenedAgain.initialize({ location, passphrase });
+      expect(await reopenedAgain.getPublicKey(legacy.keyRef)).toEqual(
+        legacy.publicJwk,
+      );
+      expect(warning).toHaveBeenCalledTimes(2);
+    } finally {
+      warning.mockRestore();
+    }
   });
 
   it("rejects invalid reopen/verify flows", async () => {

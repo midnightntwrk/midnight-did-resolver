@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+These are the proposed 1.0.0 source notes. npm and Docker publication require
+separate approval after reviewed promotion to `main`.
+
+### Added
+
+- Prepare the first public `@midnightntwrk` 1.0.0 resolver, manager, and
+  secret-storage npm packages with manual, main-only, provenance-enabled
+  publication gates. The manager pins secret storage at the same exact version.
+- Validate the published DID 1.0.0 ZK bundle against all 12 installed circuits
+  through Node and Fetch configuration providers.
+
+### Changed
+
+- Consume the five published Midnight DID 1.0.0 packages at exact versions,
+  canonical `@midnightntwrk` Midnight JS 5.0.3, Ledger 9 1.0.2, and Compact
+  runtime 0.21.0. Resolve the legacy contract alias to its canonical package.
+- Use the Ledger 9 node, indexer v4, and proof-server cohort for resolver and
+  manager operations, with isolated Docker/browser integration coverage.
+- Permit an explicitly configured local HTTPS manager origin while keeping the
+  default local control-plane boundary.
+
+### Migration
+
+- **Ledger 9 only:** Ledger 8 DIDs require replacement deployment, changing the
+  address and DID without automatic on-chain history continuity. No dual-era or
+  CMA migration is provided; see `docs/ledger9-migration.md` before upgrading.
+- Quarantine incompatible wallet caches before resynchronization and preserve
+  encrypted seeds and key references when legacy Jubjub metadata is reprojected.
+  A failed key migration must leave the existing secret store accessible.
+
+### Security
+
+- Preserve the patched runtime `brace-expansion` and other audited dependency
+  overrides while keeping production audit at zero high or critical findings.
+- Use Vite 6.4.6 only under VitePress 1.6.4 to remove the development-only Vite
+  high; validate that intentional dependency-metadata edge explicitly in CI.
+
 ## [0.1.0-rc.3] - 2026-09-29
 
 ### Added

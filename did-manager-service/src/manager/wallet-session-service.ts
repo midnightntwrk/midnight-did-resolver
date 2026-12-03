@@ -1,5 +1,5 @@
-import * as api from '@midnight-ntwrk/midnight-did-api';
-import { parseSeed } from '@midnight-ntwrk/midnight-did-secret-storage';
+import * as api from '@midnightntwrk/midnight-did-api';
+import { parseSeed } from '@midnightntwrk/midnight-did-secret-storage';
 
 import type { ManagerConfig, SetupProfile } from '../config.js';
 import type { SessionProfileState, SessionStatus, SetupStatus } from '../types.js';

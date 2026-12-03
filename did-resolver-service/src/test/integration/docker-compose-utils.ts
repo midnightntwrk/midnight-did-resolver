@@ -2,11 +2,16 @@ import { spawnSync } from "node:child_process";
 
 import type { StartedDockerComposeEnvironment } from "testcontainers";
 
+type ComposeFiles = string | readonly string[];
+
+export const composeFileArgs = (files: ComposeFiles): string[] =>
+  (typeof files === "string" ? [files] : files).flatMap((file) => ["-f", file]);
+
 export const waitForMappedPort = async (
   env: StartedDockerComposeEnvironment,
   options: {
     cwd: string;
-    composeFile: string;
+    composeFile: ComposeFiles;
     projectName: string;
     serviceName: string;
     internalPort: number;
@@ -31,8 +36,7 @@ export const waitForMappedPort = async (
           "compose",
           "-p",
           projectName,
-          "-f",
-          composeFile,
+          ...composeFileArgs(composeFile),
           "port",
           serviceName,
           String(internalPort),
@@ -65,7 +69,7 @@ export const waitForMappedPort = async (
 
 export const cleanupComposeProject = (options: {
   cwd: string;
-  composeFile: string;
+  composeFile: ComposeFiles;
   projectName: string;
 }): void => {
   const { cwd, composeFile, projectName } = options;
@@ -76,8 +80,7 @@ export const cleanupComposeProject = (options: {
       "compose",
       "-p",
       projectName,
-      "-f",
-      composeFile,
+      ...composeFileArgs(composeFile),
       "down",
       "--volumes",
       "--remove-orphans",

@@ -1,4 +1,14 @@
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+
 import { defineConfig } from "vitest/config";
+
+const require = createRequire(import.meta.url);
+process.env.MIDNIGHT_DID_ZK_CONFIG_PATH ??= join(
+  dirname(require.resolve("@midnightntwrk/midnight-did-contract")),
+  "managed",
+  "did",
+);
 
 export default defineConfig({
   mode: "node",

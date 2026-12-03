@@ -22,8 +22,8 @@ const apiMock = vi.hoisted(() => ({
   updateVerificationMethod: vi.fn(),
 }));
 
-vi.mock('@midnight-ntwrk/midnight-did-api', () => apiMock);
-vi.mock('@midnight-ntwrk/midnight-did', () => ({
+vi.mock('@midnightntwrk/midnight-did-api', () => apiMock);
+vi.mock('@midnightntwrk/midnight-did', () => ({
   LedgerToDomain: { toJSON: vi.fn((state) => ({ json: state })) },
   MidnightNetwork: {
     Undeployed: 'undeployed', DevNet: 'devnet', Testnet: 'testnet',
@@ -31,14 +31,14 @@ vi.mock('@midnight-ntwrk/midnight-did', () => ({
   },
   parseContractAddress: vi.fn((address) => address),
 }));
-vi.mock('@midnight-ntwrk/midnight-did-domain', () => ({
+vi.mock('@midnightntwrk/midnight-did-domain', () => ({
   createService: vi.fn((input) => input),
 }));
 const secretStorageMock = vi.hoisted(() => ({
   normalizePublicForLedger: vi.fn((publicJwk) => ({ x: publicJwk.x, y: publicJwk.y })),
 }));
 
-vi.mock('@midnight-ntwrk/midnight-did-secret-storage', () => secretStorageMock);
+vi.mock('@midnightntwrk/midnight-did-secret-storage', () => secretStorageMock);
 
 import {
   addAlsoKnownAs,
@@ -109,11 +109,14 @@ describe('DID lifecycle service', () => {
     await expect(deployDidContract({
       logger: { info: vi.fn() } as never,
       walletCtx,
+      indexedBlockTime: async () => new Date('2026-11-15T00:00:00Z'),
       providers,
       onDidContract: vi.fn(),
       onPersist: persist,
     })).resolves.toEqual({ contractAddress: 'a'.repeat(64) });
-    expect(apiMock.registerForDustGeneration).toHaveBeenCalledWith(walletCtx.wallet, walletCtx.unshieldedKeystore);
+    expect(apiMock.registerForDustGeneration).toHaveBeenCalledWith(walletCtx.wallet, walletCtx.unshieldedKeystore, {
+      indexedBlockTime: expect.any(Function), timeoutMs: 120_000,
+    });
     expect(apiMock.initPrivateState).toHaveBeenCalledWith(providers);
     expect(persist).toHaveBeenCalled();
   });

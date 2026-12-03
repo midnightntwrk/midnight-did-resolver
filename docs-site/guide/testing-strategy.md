@@ -30,14 +30,14 @@ scenarios.
 
 | Component | Layer | Command | Capabilities covered |
 | --- | --- | --- | --- |
-| Resolver | Unit | `npm test -w @midnight-ntwrk/midnight-did-resolver-service` | Configuration, endpoint policy, HTTP routes, DID resolution errors, caching, timeouts, and response mapping |
-| Resolver | Container smoke | `npm run test:integration -w @midnight-ntwrk/midnight-did-resolver-service` | Resolver image startup, health/readiness, Swagger availability, malformed DID handling |
+| Resolver | Unit | `npm test -w @midnightntwrk/midnight-did-resolver-service` | Configuration, endpoint policy, HTTP routes, DID resolution errors, caching, timeouts, and response mapping |
+| Resolver | Container smoke | `npm run test:integration -w @midnightntwrk/midnight-did-resolver-service` | Resolver image startup, health/readiness, Swagger availability, malformed DID handling |
 | Resolver | Stateful integration | Same command, `resolver.did-flow.test.ts` | Deploy, update, resolve, deactivate, and observe the DID lifecycle through the resolver API using Testcontainers |
-| Manager | Unit | `npm test -w @midnight-ntwrk/midnight-did-manager-service` | Configuration, lifecycle delegation, wallet/session state, errors, payload normalization, signatures, profiles, and persistence logic |
-| Manager | Browser E2E | `npm run test:e2e:standalone -w @midnight-ntwrk/midnight-did-manager-service` | Wallet setup, funding preparation, DID lifecycle, all supported key curves, relations/services/aliases, signatures, deactivation, restart, persistence, profile isolation, and structured negative API responses |
+| Manager | Unit | `npm test -w @midnightntwrk/midnight-did-manager-service` | Configuration, lifecycle delegation, wallet/session state, errors, payload normalization, signatures, profiles, and persistence logic |
+| Manager | Browser E2E | `npm run test:e2e:standalone -w @midnightntwrk/midnight-did-manager-service` | Wallet setup, funding preparation, DID lifecycle, all supported key curves, relations/services/aliases, signatures, deactivation, restart, persistence, profile isolation, and structured negative API responses |
 | Manager | Container smoke | `docker-runtime` CI job | The actual manager image starts with demo dependencies, uses its persistent data directory, and serves health/readiness endpoints |
-| Manager | Preprod E2E | `npm run test:e2e:preprod -w @midnight-ntwrk/midnight-did-manager-service` | Real preprod funding and wallet behavior; manual/nightly only because it requires external services and funds |
-| Secret storage | Unit/coverage | `npm run coverage -w @midnight-ntwrk/midnight-did-secret-storage` | Encryption, persistence, seed handling, derivation, supported curves, Veramo adapter behavior, and failure cases |
+| Manager | Preprod E2E | `npm run test:e2e:preprod -w @midnightntwrk/midnight-did-manager-service` | Real preprod funding and wallet behavior; manual/nightly only because it requires external services and funds |
+| Secret storage | Unit/coverage | `npm run coverage -w @midnightntwrk/midnight-did-secret-storage` | Encryption, persistence, seed handling, derivation, supported curves, Veramo adapter behavior, and failure cases |
 
 The required CI workflow runs the light unit lane, all package coverage
 thresholds, resolver Docker integration, manager standalone Playwright E2E,
@@ -139,6 +139,25 @@ one package. Current minimums are:
 Every pull request targeting `develop` or `main` runs the required coverage
 job. Reports are retained for 14 days, including on failure.
 
+## Non-publishing release-policy regression tests
+
+```bash
+npm run test:release-policy
+```
+
+CI runs this command in the light validation job before the production dependency
+audit. Tests exercise the exact event/ref/channel matrix, canonical full versions
+and positive/no-leading-zero RC indices, the 128-character image-tag limit,
+four-runtime-manifest base matching, pinned clean source/workflow identity,
+canonical resolver/manager tags and stable-only `latest`. Workflow-YAML mutation
+tests catch restored push/tag triggers, wrong checkout/source labels, unsafe tag
+or identity wiring, skipped boundaries and weakened attestations/permissions.
+CLI orchestration and workflow-wired build/Cosign recording stubs verify rejected
+requests cannot reach publishing/signing consumers. These tests do not dispatch
+the publication workflow, contact the registry or produce release signatures.
+They prove policy regressions, not artifact readiness or release authorization;
+retain the separate [publication approval and evidence requirements](/guide/publishing#stable-promotion-and-approval-prerequisites).
+
 ## Local release-signoff commands
 
 Fast validation:
@@ -152,15 +171,15 @@ npm run docs:build
 Resolver Docker and DID lifecycle checks:
 
 ```bash
-npm run test:integration -w @midnight-ntwrk/midnight-did-resolver-service
+npm run test:integration -w @midnightntwrk/midnight-did-resolver-service
 ```
 
 Manager browser checks:
 
 ```bash
 npx playwright install-deps chromium
-npm run playwright:install -w @midnight-ntwrk/midnight-did-manager-service
-npm run test:e2e:standalone -w @midnight-ntwrk/midnight-did-manager-service
+npm run playwright:install -w @midnightntwrk/midnight-did-manager-service
+npm run test:e2e:standalone -w @midnightntwrk/midnight-did-manager-service
 ```
 
 Candidate demo check:

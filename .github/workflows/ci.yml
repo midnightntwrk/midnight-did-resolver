@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.4.0
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
           cache: npm
@@ -34,11 +34,31 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
+      - name: Test Playwright browser configuration and runner
+        run: npm run test:playwright-browser
+
+      - name: Test non-publishing release policy
+        run: npm run test:release-policy
+
+      - name: Test npm release artifact policy
+        run: npm run test:npm-release
+
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
 
+      - name: Validate published DID references and types
+        run: npm run check:did-libs && npm run test:dependency-graph && npm run check:dependency-graph && npm run typecheck:all
+
+      - name: Verify published DID ZK artifacts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run smoke:did-zk-release-artifacts
+
       - name: Run light strict validation
         run: ./run.sh --light --strict
+
+      - name: Check npm package contents
+        run: npm run check:npm-release
 
       - name: Build documentation
         run: ./run.sh docs
@@ -47,6 +67,8 @@ jobs:
     name: Service E2E smoke
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      MIDNIGHT_DID_ZK_CONFIG_PATH: ${{ github.workspace }}/node_modules/@midnightntwrk/midnight-did-contract/dist/managed/did
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,7 +76,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.4.0
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
           cache: npm
@@ -68,13 +90,13 @@ jobs:
       - name: Install Playwright browser and dependencies
         run: |
           npx playwright install-deps chromium
-          npm run playwright:install -w @midnight-ntwrk/midnight-did-manager-service
+          npm run playwright:install -w @midnightntwrk/midnight-did-manager-service
 
       - name: Run resolver Docker integration tests
-        run: npm run test:integration -w @midnight-ntwrk/midnight-did-resolver-service
+        run: npm run test:integration -w @midnightntwrk/midnight-did-resolver-service
 
       - name: Run manager standalone browser E2E tests
-        run: npm run test:e2e:standalone -w @midnight-ntwrk/midnight-did-manager-service
+        run: npm run test:e2e:standalone -w @midnightntwrk/midnight-did-manager-service
 
       - name: Upload E2E diagnostics
         if: always()
@@ -156,7 +178,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.4.0
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
           cache: npm
@@ -211,3 +233,16 @@ jobs:
           platforms: linux/amd64
           push: false
           tags: midnight-did-${{ matrix.application }}:ci
+
+  required-ci:
+    name: Required CI
+    if: ${{ always() }}
+    needs: [validate, e2e, docker-runtime, coverage, docker]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all validation jobs to succeed
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          node -e 'const jobs = JSON.parse(process.env.NEEDS_JSON); for (const name of ["validate", "e2e", "docker-runtime", "coverage", "docker"]) { const result = jobs[name]?.result ?? "missing"; console.log(`${name}: ${result}`); if (result !== "success") process.exitCode = 1; }'

@@ -6,19 +6,21 @@ import { promisify } from "node:util";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
-import { FetchZkConfigProvider } from "@midnight-ntwrk/midnight-js-fetch-zk-config-provider";
-import { NodeZkConfigProvider } from "@midnight-ntwrk/midnight-js-node-zk-config-provider";
+import { FetchZkConfigProvider } from "@midnightntwrk/midnight-js-fetch-zk-config-provider";
+import { NodeZkConfigProvider } from "@midnightntwrk/midnight-js-node-zk-config-provider";
 
 const execFileAsync = promisify(execFile);
 const require = createRequire(import.meta.url);
 
-const VERSION = "0.7.0";
+const VERSION = "1.0.0";
+const SOURCE_COMMIT = "1a8142ef572990c61235186f59d7820d74085501";
+const RELEASE_SHA256 = "1a9be8ae9a3ea21381cd59c3b614d58033492c7ddeb0536f8bf0d497d7ec63a2";
 const RELEASE_ARCHIVE_URL =
   process.env.MIDNIGHT_DID_ZK_RELEASE_ARCHIVE_URL ??
-  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/579975758";
+  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/822528646";
 const RELEASE_SHA256_URL =
   process.env.MIDNIGHT_DID_ZK_RELEASE_SHA256_URL ??
-  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/579975763";
+  "https://api.github.com/repos/midnightntwrk/midnight-did/releases/assets/822528642";
 const RELEASE_FETCH_BASE_URL =
   "https://midnight-did-release-assets.local/zk-artifacts";
 
@@ -82,6 +84,9 @@ const readExpectedArchiveSha = async () => {
   if (!/^[a-f0-9]{64}$/i.test(digest)) {
     throw new Error(`Unexpected sha256 asset contents: ${shaFile}`);
   }
+  if (digest.toLowerCase() !== RELEASE_SHA256) {
+    throw new Error("Checksum asset does not match the pinned public stable release");
+  }
   return digest.toLowerCase();
 };
 
@@ -96,7 +101,8 @@ const ensureReleaseArchive = async () => {
     currentSha = undefined;
   }
 
-  if (currentSha !== expectedSha) {
+  const archiveChanged = currentSha !== expectedSha;
+  if (archiveChanged) {
     const archive = await fetchBytes(RELEASE_ARCHIVE_URL);
     const actualSha = sha256(archive);
     if (actualSha !== expectedSha) {
@@ -107,9 +113,16 @@ const ensureReleaseArchive = async () => {
     await fs.writeFile(archivePath, archive);
   }
 
-  try {
-    await fs.access(extractedManifestPath);
-  } catch {
+  let extractionRequired = archiveChanged;
+  if (!extractionRequired) {
+    try {
+      await fs.access(extractedManifestPath);
+    } catch {
+      extractionRequired = true;
+    }
+  }
+
+  if (extractionRequired) {
     await fs.rm(extractDir, { recursive: true, force: true });
     await fs.mkdir(extractDir, { recursive: true });
     await execFileAsync("tar", ["-xzf", archivePath, "-C", extractDir]);
@@ -125,6 +138,13 @@ const readReleaseManifest = async () => {
   if (manifest.version !== VERSION) {
     throw new Error(`Unexpected manifest version: ${manifest.version}`);
   }
+  if (manifest.gitSha !== SOURCE_COMMIT) {
+    throw new Error(`Unexpected DID source commit: ${manifest.gitSha}`);
+  }
+  const compiler = JSON.parse(await fs.readFile(path.join(extractDir, "compiler", "contract-manifest.json"), "utf8"));
+  if (compiler["compiler-version"] !== "0.36.0" || compiler["runtime-version"] !== "0.21.0") {
+    throw new Error("Unexpected published Compact compiler/runtime profile");
+  }
   if (!Array.isArray(manifest.circuits) || manifest.circuits.length === 0) {
     throw new Error("Release manifest does not list circuits");
   }
@@ -132,6 +152,9 @@ const readReleaseManifest = async () => {
 };
 
 const assertProviderMatchesManifest = async (label, provider, manifest) => {
+  if (await provider.getArtifactRuntimeVersion() !== "0.21.0") {
+    throw new Error(`${label}: incompatible artifact runtime version`);
+  }
   for (const circuit of manifest.circuits) {
     const [proverKey, verifierKey, zkir] = await Promise.all([
       provider.getProverKey(circuit.id),
@@ -156,20 +179,8 @@ const assertProviderMatchesManifest = async (label, provider, manifest) => {
 };
 
 const didContractZkConfigPath = () => {
-  const contractEntry = require.resolve("@midnight-ntwrk/midnight-did-contract");
+  const contractEntry = require.resolve("@midnightntwrk/midnight-did-contract");
   return path.join(path.dirname(contractEntry), "managed", "did");
-};
-
-const installReleaseArtifactsIntoPackage = async (zkConfigPath) => {
-  await ensureReleaseArchive();
-  await fs.rm(path.join(zkConfigPath, "keys"), { recursive: true, force: true });
-  await fs.rm(path.join(zkConfigPath, "zkir"), { recursive: true, force: true });
-  await fs.cp(path.join(extractDir, "keys"), path.join(zkConfigPath, "keys"), {
-    recursive: true,
-  });
-  await fs.cp(path.join(extractDir, "zkir"), path.join(zkConfigPath, "zkir"), {
-    recursive: true,
-  });
 };
 
 const createReleaseArchiveFetch = () => async (requestUrl) => {
@@ -183,7 +194,7 @@ const createReleaseArchiveFetch = () => async (requestUrl) => {
   }
 
   const relativePath = requestedPath.slice(basePath.length + 1);
-  if (!relativePath.startsWith("keys/") && !relativePath.startsWith("zkir/")) {
+  if (!relativePath.startsWith("keys/") && !relativePath.startsWith("zkir/") && !["compiler/contract-manifest.json", "compiler/contract-info.json"].includes(relativePath)) {
     return new Response("Not found", { status: 404, statusText: "Not found" });
   }
 
@@ -203,7 +214,8 @@ const createReleaseArchiveFetch = () => async (requestUrl) => {
 const manifest = await readReleaseManifest();
 const packageZkConfigPath = didContractZkConfigPath();
 
-await installReleaseArtifactsIntoPackage(packageZkConfigPath);
+// Validate public package and archive independently; never mutate installed artifacts.
+await assertProviderMatchesManifest("node release archive", new NodeZkConfigProvider(extractDir), manifest);
 
 await assertProviderMatchesManifest(
   "node package",
@@ -213,7 +225,7 @@ await assertProviderMatchesManifest(
 
 await assertProviderMatchesManifest(
   "fetch release archive",
-  new FetchZkConfigProvider(RELEASE_FETCH_BASE_URL, createReleaseArchiveFetch()),
+  new FetchZkConfigProvider(RELEASE_FETCH_BASE_URL, { fetchFunc: createReleaseArchiveFetch() }),
   manifest,
 );
 

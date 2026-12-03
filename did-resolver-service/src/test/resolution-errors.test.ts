@@ -1,4 +1,4 @@
-import { parseDID } from "@midnight-ntwrk/midnight-did-domain";
+import { parseDID } from "@midnightntwrk/midnight-did-domain";
 import { describe, expect, it } from "vitest";
 
 import {

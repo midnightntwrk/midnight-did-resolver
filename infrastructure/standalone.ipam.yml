@@ -1,0 +1,7 @@
+# Opt-in manager E2E overlay for Docker daemons with exhausted automatic pools.
+# Set DID_MANAGER_TEST_IPAM_SUBNET to a verified unused subnet.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${DID_MANAGER_TEST_IPAM_SUBNET:?required}

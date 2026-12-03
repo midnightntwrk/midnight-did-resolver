@@ -12,7 +12,7 @@ It contains:
 - Secret-storage package for local key custody, signing, verification, and HD derivation.
 - VitePress documentation that can be published to GitHub Pages.
 
-The core DID contract, domain model, and TypeScript API packages remain in [`midnight-did`](https://github.com/midnightntwrk/midnight-did). This repository consumes the `0.7.0` release from the public npmjs registry.
+The core DID contract, domain model, and TypeScript API packages remain in [`midnight-did`](https://github.com/midnightntwrk/midnight-did). This repository consumes the exact public `@midnightntwrk/*@1.0.0` Ledger9 cohort from npmjs, not npm `latest`. See the `Ledger9 compatibility and migration profile`.
 
 > [!IMPORTANT]
 > Midnight DID 0.7.0 projects native ledger Jubjub JWK coordinates as canonical,
@@ -35,7 +35,7 @@ The core DID contract, domain model, and TypeScript API packages remain in [`mid
 
 Prerequisites:
 
-- Node.js 24 and npm 10.
+- Node.js 24 and npm >=10 (tested locally with Node 24.22.1 / npm 11.19.1).
 - Access to the public npmjs registry.
 - Docker for standalone integration and browser tests.
 
@@ -93,8 +93,9 @@ This repository supports the optional Pi shell for structured `dev-loops` workfl
 ## Docker demo
 
 The `demo/` directory provides a reproducible Docker Compose setup using the
-`0.1.0-rc.2` resolver and manager images together with local Midnight node,
-indexer, and proof-server dependencies:
+locally built Ledger9 resolver and manager images together with node 2.1.101,
+indexer 4.4.101 and proof-server 9.0.1. Older published service RC images are
+not compatible with this topology:
 
 ```bash
 just demo
@@ -115,21 +116,40 @@ GitHub Container Registry images are published via
 - `ghcr.io/midnightntwrk/midnight-did-resolver-service:<version>`
 - `ghcr.io/midnightntwrk/midnight-did-manager-service:<version>`
 
-The workflow is configured for:
+The channel-aware workflow in this source is **manual-only**, with required
+`channel` and full `version` inputs:
 
-- Push to semantic tags matching `v*` from commits on `main` (for example
-  `v0.1.0-rc.2` or `v0.1.0`).
-- Manual publication from `main` with an optional `version` input.
-- Multi-platform publish (`linux/amd64`, `linux/arm64`).
-- Exact-version tags for release candidates; only stable versions update
-  `latest`.
-- Registry provenance and SBOM attestations for both images.
+| Channel | Source branch | Version and image tags |
+| --- | --- | --- |
+| `rc` | Exact `develop` or `main` | `X.Y.Z-rc.N` only; never `latest` |
+| `release` | Exact `main` only | `X.Y.Z` and `latest` |
 
-For the second release candidate, the manual release command is:
+`N` must be positive with no leading zeros. The base must match the root,
+resolver, manager and secret-storage package versions. No `v` prefix, build
+metadata or implicit version fallback is accepted; the full tag must fit 128
+characters. Both images use the same version and exact dispatched source SHA,
+with default `linux/amd64,linux/arm64` builds, provenance/SBOM attestations and
+keyless digest signatures verified against the exact source workflow identity.
+
+The proposed stable source target is **`1.0.0`**. The four runtime manifests use
+base `1.0.0`; merging this source does not publish images. A stable dispatch
+requires separate release approval after reviewed `main` promotion.
+
+Example **only after separate release approval on the verified `main` ref**:
 
 ```bash
-gh workflow run "Release application Docker images" --ref main -f version=0.1.0-rc.2
+gh workflow run release-docker.yml --ref main -f channel=release -f version=1.0.0
 ```
+
+Pushes, merges and `v*` tags do not publish from refs containing this workflow.
+Confirm the workflow at the selected ref before dispatch. Existing artifacts
+remain untouched. Source eligibility is not release authorization, and the
+security/reconciliation gates in #109/#137 remain outstanding.
+
+See `Publishing` for the
+transition, input contract, stable promotion/approval prerequisites and exact
+source/digest/signature verification commands. Non-publishing regression checks:
+`npm run test:release-policy`.
 
 ## Configuration
 

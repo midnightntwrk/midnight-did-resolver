@@ -79,24 +79,176 @@ Reason:
 
 This keeps manual docs verification available on branches without accidentally publishing preview content as the production Pages site.
 
-## Container image verification
+## Release branch promotion and reconciliation
 
-The Docker release workflow publishes provenance and SBOM attestations and signs
-both image digests with keyless Cosign. Verify the exact digest before
-deployment:
+`develop` is the integration branch and `main` is the release branch. Use a
+reviewed, squash-merged promotion PR targeting `main` for each release. The
+promotion PR must identify the exact tested `develop` source and compare its
+source tree with the proposed `main` tree; any release-only changes, including
+changelog cuts, must be explicit in that PR. Re-run the required checks against
+the actual `main`-target PR head. A tested `develop` commit does not qualify a
+different promotion commit by itself. Publication requires its own approval.
+
+Keep `CHANGELOG.md` byte-identical across the two branches after reconciliation.
+Make each release cut on `develop`. If the `main` promotion branch is based on
+`main` history rather than `develop` history, cherry-pick the cut into that
+same promotion PR; when staging a complete source snapshot, verify that it
+already contains the cut. Review both versions before merging and preserve
+historical sections during conflict resolution. If a release-only metadata
+correction is made on `main`, bring it back in the reconciliation PR before
+further release work proceeds on `develop`.
+
+Immediately after the promotion merges, open a signed PR targeting `develop`
+named `chore: attach main history after <version>`. Start it from the latest
+`develop`, merge the new `main` commit into it without squashing, and resolve
+conflicts while preserving the reviewed release tree and any subsequent
+integration work. Require `main` to be an ancestor of the PR head, compare the
+two `CHANGELOG.md` files byte for byte, and run current-base CI. Merge this
+reconciliation PR before treating new `develop` work as stable. The history
+merge records the squash promotion commit, so the next promotion starts from a
+known common ancestor.
+
+Resetting `develop` to `main` is closed as a strategy: the branch protection
+rules disallow force pushes and deletion, including for admins. A regular
+history merge through a reviewed PR preserves that protection. This policy
+does not change required checks, branch rules, tags, or registry permissions.
+
+## Docker publication policy
+
+The channel-aware `.github/workflows/release-docker.yml` in this source is
+manual-only. It does not publish on pushes, merges or `v*` tags. Inspect the
+workflow at the selected ref before planning a release; this documentation does
+not itself authorize publication. Existing tags, images and historical
+signature identities are not rewritten or removed.
+
+The proposed stable source target is **`1.0.0`**, with root, resolver, manager
+and secret-storage package base versions `1.0.0`. A reviewed `main` promotion
+installs the workflow but does not publish images. Stable dispatch requires
+separate approval and the reconciliation required by #137.
+
+### Inputs and source eligibility
+
+| Channel | Exact allowed source refs | Required full version | Tags on **each** service image |
+| --- | --- | --- | --- |
+| `rc` | `refs/heads/develop` or `refs/heads/main` | `X.Y.Z-rc.N` | Exact version only; never `latest` |
+| `release` | `refs/heads/main` only | `X.Y.Z` | Exact version and `latest` |
+
+Both `channel` and `version` are required. `channel` defaults to `rc` in the UI,
+not in runtime validation. There is no implicit version fallback. Base components
+must be canonical decimal integers (`0` or a nonzero digit followed by digits).
+The RC index must be positive with no leading zero: `1.0.0-rc.1` is valid;
+`1.0.0-rc.0`, `1.0.0-rc.01`, `1.0.0-rc1`, `v1.0.0`, whitespace, build metadata
+and other prerelease suffixes are rejected. The full version tag must be at most
+128 characters. The base (`1.0.0` in this example) must match all four checked-in
+versions: root, resolver, manager and secret-storage `package.json`. The docs
+workspace is unversioned and excluded. The workflow does not rewrite package
+manifests: image tags and OCI version labels use the full publication version;
+package manifests retain the matching base version.
+
+`platforms` remains optional, defaulting to `linux/amd64,linux/arm64`; only those
+Linux architectures are supported. Keep both unless a separately approved
+release plan specifies otherwise. Both images have coherent versions:
+
+- `ghcr.io/midnightntwrk/midnight-did-resolver-service:<version>`
+- `ghcr.io/midnightntwrk/midnight-did-manager-service:<version>`
+
+Example commands **only for separately approved releases on verified refs**:
 
 ```bash
-cosign verify \
-  ghcr.io/midnightntwrk/midnight-did-resolver-service@sha256:<resolver-digest> \
-  --certificate-identity-regexp '^https://github.com/midnightntwrk/midnight-did-resolver/\.github/workflows/release-docker\.yml@refs/(heads/main|tags/v.*)$' \
-  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com'
+# RC syntax example; no RC release is selected by this rehearsal.
+gh workflow run release-docker.yml --ref develop -f channel=rc -f version=1.0.0-rc.1
 
-cosign verify \
-  ghcr.io/midnightntwrk/midnight-did-manager-service@sha256:<manager-digest> \
-  --certificate-identity-regexp '^https://github.com/midnightntwrk/midnight-did-resolver/\.github/workflows/release-docker\.yml@refs/(heads/main|tags/v.*)$' \
-  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com'
+# Stable dispatch only after approval and verified main promotion.
+# Never dispatch release from develop.
+gh workflow run release-docker.yml --ref main -f channel=release -f version=1.0.0
 ```
 
-The workflow signs digests rather than mutable tags. Existing exact RC and
-stable tag behavior is unchanged; `latest` is still updated only for stable
-versions.
+Dispatch selects an allowed branch, not a tag, arbitrary SHA or nested/lookalike
+branch. GitHub records the branch commit as the run's source SHA; checkout and
+both local Docker build contexts use **that exact commit**, even if the branch
+moves afterwards. Workflow ref/SHA, checked-out HEAD, tracked source integrity,
+workspace versions and canonical tags are revalidated at publication/signing
+boundaries. Both images receive OCI revision/source/version labels. The run
+summary records source ref/SHA, channel, version, platforms and both final index
+digests. Inspect the recorded SHA and required checks against the reviewed
+release plan; branch eligibility alone is not authorization.
+
+For refs containing the new workflow, branch pushes, merges and `v*` tag pushes
+cannot trigger Docker publication. Ordinary CI, security scanning and the
+separate Pages workflow retain their existing triggers. Git tags are no longer
+a publication mechanism in the changed workflow; any release-record/tag policy
+remains a separately authorized concern.
+
+### Stable promotion and approval prerequisites
+
+`develop` RC eligibility removes the need to promote unfinished work merely to
+obtain an RC image. It does **not** replace the stable `develop` → `main`
+review/promotion process. Follow the [release branch promotion and
+reconciliation](#release-branch-promotion-and-reconciliation) policy, review
+the exact resulting `main` commit, and retain evidence for both images. Do not
+equate a tested `develop` SHA with a later squashed/merged `main` SHA. The
+outstanding RC3 history reconciliation in
+[#137](https://github.com/midnightntwrk/midnight-did-resolver/issues/137)
+remains a separate PR before that issue can close.
+
+Publication eligibility is not release approval. Preserve signed commits,
+code-owner/release reviews, branch protections, registry permissions and all
+security gates. The current baseline workflow declares no protected release
+environment; adding one or changing eligible branches/reviewers requires separate
+authorization. If an environment is introduced separately, it must explicitly
+permit the intended source branch **and** enforce its release approvals; never
+bypass it to obtain a develop RC.
+
+The broader go/no-go obligations in
+[#109](https://github.com/midnightntwrk/midnight-did-resolver/issues/109) and
+[#92](https://github.com/midnightntwrk/midnight-did-resolver/issues/92) still apply:
+reviewed/reconciled source, both-platform vulnerability scans and explicit risk
+acceptances, immutable exact-version policy, staged/atomic two-service publication,
+verified signatures/SBOM/provenance, digest-pinned runtime/restart/persistence
+checks, and an authoritative release evidence/rollback record. The current
+sequential builds/signing are **not atomic**, do not enforce exact-tag immutability,
+and can leave partial or unsigned publication on failure; do not blindly rerun
+or overwrite a version. This bounded policy change does not complete those
+controls, waive their gates or authorize candidate/stable publication. Binary/artifact
+scope in [#40](https://github.com/midnightntwrk/midnight-did-resolver/issues/40)
+is also separate. Passing non-publishing tests is not publication evidence.
+
+## Container image verification
+
+Both image builds retain maximum provenance and SBOM attestations; the workflow
+keylessly signs and verifies their multi-architecture index digests. For a new
+manual publication, use the **literal workflow identity for its authorized source
+ref**, the exact source SHA and GitHub Actions issuer. For example, a develop RC:
+
+```bash
+SOURCE_SHA='<full source SHA from the approved run>'
+IDENTITY='https://github.com/midnightntwrk/midnight-did-resolver/.github/workflows/release-docker.yml@refs/heads/develop'
+
+cosign verify \
+  "ghcr.io/midnightntwrk/midnight-did-resolver-service@sha256:<resolver-digest>" \
+  --certificate-identity "$IDENTITY" \
+  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+  --certificate-github-workflow-sha "$SOURCE_SHA" \
+  --certificate-github-workflow-trigger workflow_dispatch
+
+cosign verify \
+  "ghcr.io/midnightntwrk/midnight-did-manager-service@sha256:<manager-digest>" \
+  --certificate-identity "$IDENTITY" \
+  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+  --certificate-github-workflow-sha "$SOURCE_SHA" \
+  --certificate-github-workflow-trigger workflow_dispatch
+```
+
+For an approved main RC or stable run, use exactly:
+
+```bash
+IDENTITY='https://github.com/midnightntwrk/midnight-did-resolver/.github/workflows/release-docker.yml@refs/heads/main'
+```
+
+Then run both verification commands with that identity, that run's exact source
+SHA and digests. Do not broaden the identity to trust arbitrary branches/tags.
+The pinned installer selects Cosign v2.6.1, which supports these SHA/event checks.
+Verify the published attestations and run both digest-pinned services separately
+before deployment; signature verification alone does not prove release readiness.
+Historical artifacts need their actual historical identity/evidence and must not
+be presented as newly signed or validated by this implementation.
