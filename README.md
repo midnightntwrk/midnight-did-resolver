@@ -73,7 +73,8 @@ npm run docs:dev
 npm run docs:build
 ```
 
-The docs site uses `docs-site/` and covers the TypeScript service and package surface.
+The [public documentation site](https://midnightntwrk.github.io/midnight-did-resolver/)
+uses `docs-site/` and covers the TypeScript service and package surface.
 
 ## Pi development shell
 
@@ -128,9 +129,9 @@ characters. Both images use the same version and exact dispatched source SHA,
 with default `linux/amd64,linux/arm64` builds, provenance/SBOM attestations and
 keyless digest signatures verified against the exact source workflow identity.
 
-The proposed stable source target is **`1.0.0`**. The four runtime manifests use
-base `1.0.0`; merging this source does not publish images. A stable dispatch
-requires separate release approval after reviewed `main` promotion.
+The stable `1.0.0` source is on `main`. The four runtime manifests use base
+`1.0.0`; source promotion did not publish images. A stable dispatch requires
+separate release approval and post-promotion history reconciliation.
 
 Example **only after separate release approval on the verified `main` ref**:
 
