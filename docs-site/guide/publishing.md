@@ -1,6 +1,7 @@
 # Publishing
 
-The docs site is built with VitePress and is intended to be published as GitHub Pages for this repository.
+The [public docs site](https://midnightntwrk.github.io/midnight-did-resolver/)
+is built with VitePress and deployed through GitHub Pages for this repository.
 
 ## Local build
 
@@ -121,10 +122,10 @@ workflow at the selected ref before planning a release; this documentation does
 not itself authorize publication. Existing tags, images and historical
 signature identities are not rewritten or removed.
 
-The proposed stable source target is **`1.0.0`**, with root, resolver, manager
-and secret-storage package base versions `1.0.0`. A reviewed `main` promotion
-installs the workflow but does not publish images. Stable dispatch requires
-separate approval and the reconciliation required by #137.
+The stable `1.0.0` source is on `main`, with root, resolver, manager and
+secret-storage package base versions `1.0.0`. Source promotion did not publish
+images. Stable dispatch requires separate approval and the post-promotion
+reconciliation required by #137.
 
 ### Inputs and source eligibility
 
@@ -187,7 +188,7 @@ review/promotion process. Follow the [release branch promotion and
 reconciliation](#release-branch-promotion-and-reconciliation) policy, review
 the exact resulting `main` commit, and retain evidence for both images. Do not
 equate a tested `develop` SHA with a later squashed/merged `main` SHA. The
-outstanding RC3 history reconciliation in
+outstanding 1.0.0 post-promotion history reconciliation in
 [#137](https://github.com/midnightntwrk/midnight-did-resolver/issues/137)
 remains a separate PR before that issue can close.
 

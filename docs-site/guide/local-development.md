@@ -28,28 +28,32 @@ Standalone defaults use node2.1.101, indexer4.4.101 (`/api/v4/graphql`) and proo
 
 The root manifest pins `@midnightntwrk/midnight-did-contract` directly to the release version used by the DID API. SDK, indexer provider, ZK config provider, HD wallet and address-format dependencies use their published `@midnightntwrk` scope. Compact runtime remains at `@midnight-ntwrk/compact-runtime@0.21.0` until a compatible new-scope release is available.
 
-## Midnight DID 0.7 migration
+## Jubjub JWK migration from DID 0.6 or earlier
 
 Version 0.7.0 changes the DID Document projection of native ledger Jubjub
 public-key coordinates from little-endian to canonical, fixed-width 32-byte
 unsigned big-endian base64url values. Native ledger points, signatures,
 offchain MOD1 bytes, and DID hashes do not change.
 
-Before releasing a resolver built with 0.7.0:
+When moving from DID 0.6.0 or earlier to the current DID 1.0.0 Ledger 9
+replacement deployment, follow the [Ledger 9 migration policy](./ledger9-migration)
+and invalidate the old JWK projections:
 
 1. Invalidate cached or persisted DID Document snapshots produced by 0.6.0 or
    earlier.
 2. Re-resolve ledger-backed DIDs through the upgraded resolver.
 3. Rebuild JWK thumbprints, JWK-derived key identifiers, and dependent caches.
 4. Keep offchain MOD1 identifiers unchanged and pass only canonical big-endian
-   JWK coordinates to the 0.7 domain API.
+   JWK coordinates to the current domain API.
 
 Do not reinterpret old snapshots in place or add an unmarked endian fallback.
 The file-backed secret store performs a narrower, safe migration automatically:
 when it opens an existing encrypted store, it recomputes each persisted Jubjub
-public JWK from the stored private seed and writes the canonical 0.7 coordinates
-back without changing the key reference. This does not migrate external DID
-Document snapshots or caches; those still require the invalidation steps above.
+public JWK from the stored private seed and writes the canonical big-endian
+coordinates back without changing the key reference. An unimportable entry is
+left unchanged and reported without blocking access to other entries. This
+does not migrate external DID Document snapshots or caches; those still require
+the invalidation steps above.
 
 ## Validation
 
