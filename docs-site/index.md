@@ -6,13 +6,13 @@ This repository owns the resolver-facing runtime around the `did:midnight` metho
 - DID manager service for wallet-backed DID lifecycle operations.
 - Secret-storage package for local key custody, signing, verification, and HD derivation.
 
-The core DID contract, domain model, and API packages remain in [`midnight-did`](https://github.com/midnightntwrk/midnight-did). This repository consumes the `0.7.0` release from the public npmjs registry.
+The core DID contract, domain model, and API packages remain in [`midnight-did`](https://github.com/midnightntwrk/midnight-did). This repository consumes the exact public `@midnightntwrk/*@1.0.0` Ledger 9 DID cohort from npmjs. See the [Ledger 9 compatibility and migration profile](/guide/ledger9-migration).
 
 > [!IMPORTANT]
 > When upgrading from Midnight DID 0.6.0 or earlier, invalidate cached or
 > persisted DID Documents, re-resolve ledger-backed DIDs, and rebuild JWK
-> thumbprints and JWK-derived identifiers. Version 0.7.0 emits native ledger
-> Jubjub JWK coordinates in canonical fixed-width big-endian form.
+> thumbprints and JWK-derived identifiers. The canonical fixed-width
+> big-endian Jubjub JWK projection introduced in DID 0.7.0 remains in 1.0.0.
 
 ## Quick Commands
 

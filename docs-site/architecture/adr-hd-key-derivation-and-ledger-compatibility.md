@@ -28,11 +28,11 @@ Then enforce ledger compatibility when importing/using the key for DID workflows
 | Step | Function(s) | Package / primitive | File |
 |---|---|---|---|
 | Seed validation | `SeedSchema`, `parseSeed`, `seedToBuffer` | `zod`, Node buffers | `secret-storage/src/seed.ts` |
-| Metadata key derivation | `deriveMetadataKey` | `@midnightntwrk/wallet-sdk-hd` (`HDWallet`, `Roles.Metadata`) | `secret-storage/src/hd-derivation.ts` |
+| Metadata key derivation | `deriveMetadataKey` | `@midnightntwrk/wallet-sdk-hd` (`HDWallet`, frozen role `4` for the legacy metadata path) | `secret-storage/src/hd-derivation.ts` |
 | HKDF expansion | `hkdfSync` with salt/info contract | Node `crypto` HKDF | `secret-storage/src/hd-derivation.ts` |
 | Curve-specific private key shaping | `deriveCurvePrivateFromSeed`, `normalizeP256Private` | curve logic + bigint math | `secret-storage/src/hd-derivation.ts` |
 | Key import + public key materialization | `importCurveKey` | Node crypto + Jubjub helpers | `secret-storage/src/curve-support.ts` |
-| Ledger representability checks | `isPublicJwkLedgerCompatible`, `assertPublicJwkLedgerCompatible` | `@midnight-ntwrk/ledger-v8` (`maxField`, field helpers) | `secret-storage/src/curve-support.ts` |
+| Ledger representability checks | `isPublicJwkLedgerCompatible`, `assertPublicJwkLedgerCompatible` | `@midnightntwrk/ledger-v9` (`maxField`, field helpers) | `secret-storage/src/curve-support.ts` |
 | Retry for representable key | `FileSecretStore.deriveKeyFromSeed` (`candidate` loop) | `secret-storage` store logic | `secret-storage/src/file-secret-store.ts` |
 
 ## Derivation contract

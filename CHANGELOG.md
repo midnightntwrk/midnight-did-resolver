@@ -7,40 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+These are the proposed 1.0.0 source notes. npm and Docker publication require
+separate approval after reviewed promotion to `main`.
+
+### Added
+
+- Prepare the first public `@midnightntwrk` 1.0.0 resolver, manager, and
+  secret-storage npm packages with manual, main-only, provenance-enabled
+  publication gates. The manager pins secret storage at the same exact version.
+- Validate the published DID 1.0.0 ZK bundle against all 12 installed circuits
+  through Node and Fetch configuration providers.
+
 ### Changed
 
-- Prepare selected next Docker candidate `1.0.0-rc.1` (planned, not published),
-  aligning runtime package, legacy stamp and OpenAPI base versions to `1.0.0`.
-  No candidate or stable publication is authorized; #109 security/release gates
-  and #137 main-history/changelog reconciliation remain outstanding.
-
-- Migrate the DID dependency cohort to the new `@midnightntwrk` npm scope at
-  `1.0.0-rc2`; do not consume the bootstrap-tagged `latest` versions.
-- Recalibrate manager coverage thresholds for Vitest 5's accurate V8 AST
-  remapping; bootstrap-only files remain covered by Docker/browser E2E lanes
-  instead of unit-coverage totals.
-- Coordinate public DID 1.0.0-rc2, SDK5, Ledger9, Compact runtime 0.21.0,
-  serialized-state adapters and manager wallet/provider compatibility.
-- Use the Ledger9 standalone node/indexer/proof cohort, v4 endpoints and locally
-  built demo service images; preserve read-only public resolver operation.
-- Store required wallet lifecycle bytes and quarantine incompatible caches before
-  resync; isolate new private state without erasing seeds, keys or old DBs.
-- Freeze the legacy metadata HD path despite SDK4's role rename; cross-version
-  baseline derivation, native Jubjub point and signature vectors are preserved.
+- Consume the five published Midnight DID 1.0.0 packages at exact versions,
+  canonical `@midnightntwrk` Midnight JS 5.0.3, Ledger 9 1.0.2, and Compact
+  runtime 0.21.0. Resolve the legacy contract alias to its canonical package.
+- Use the Ledger 9 node, indexer v4, and proof-server cohort for resolver and
+  manager operations, with isolated Docker/browser integration coverage.
+- Permit an explicitly configured local HTTPS manager origin while keeping the
+  default local control-plane boundary.
 
 ### Migration
 
-- **Ledger9-only:** old Ledger8 DIDs require replacement deployment, changing the
-  address/DID with no automatic on-chain history continuity. No dual-era or CMA
-  migration is provided. See `docs/ledger9-migration.md` before upgrading.
+- **Ledger 9 only:** Ledger 8 DIDs require replacement deployment, changing the
+  address and DID without automatic on-chain history continuity. No dual-era or
+  CMA migration is provided; see `docs/ledger9-migration.md` before upgrading.
+- Quarantine incompatible wallet caches before resynchronization and preserve
+  encrypted seeds and key references when legacy Jubjub metadata is reprojected.
+  A failed key migration must leave the existing secret store accessible.
 
 ### Security
 
-- Refresh inherited brace-expansion patch lines and scope the fast-uri3 patch
-  override without forcing it onto parents requiring fast-uri4. Keep audit gates;
-  inherited non-blocking/tooling advisories remain separately disclosed.
-- Bound the SDK5-compatible topology's Dockerode4 UUID child to patched11.1.1,
-  validating its actual CJS v4 API rather than waiving the UUID10 advisory.
+- Preserve the patched runtime `brace-expansion` and other audited dependency
+  overrides while keeping production audit at zero high or critical findings.
+- Use Vite 6.4.6 only under VitePress 1.6.4 to remove the development-only Vite
+  high; validate that intentional dependency-metadata edge explicitly in CI.
 
 ## [0.1.0-rc.3] - 2026-09-29
 
