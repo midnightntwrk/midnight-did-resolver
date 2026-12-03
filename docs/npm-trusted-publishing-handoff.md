@@ -28,14 +28,17 @@ bootstrap publication or environment changes.
 
 | Workspace | Public package | Required release asset |
 | --- | --- | --- |
-| `secret-storage` | `@midnightntwrk/midnight-did-secret-storage@1.0.0` | One `.tgz` containing `dist/index.js`, `dist/index.d.ts`, `README.md`, and `package.json` |
+| `secret-storage` | `@midnightntwrk/midnight-did-secret-storage@1.0.0` | One `.tgz` containing `dist/index.js`, `dist/index.d.ts`, `README.md`, `LICENSE`, and `package.json` |
 | `did-resolver-service` | `@midnightntwrk/midnight-did-resolver-service@1.0.0` | Same required runtime files |
 | `did-manager-service` | `@midnightntwrk/midnight-did-manager-service@1.0.0` | Same required runtime files; exact `@midnightntwrk/midnight-did-secret-storage@1.0.0` dependency |
 
-`npm run check:npm-release` checks manifests and pack contents. The release
-workflow records each packed tarball, version, and SHA-1; rejects unexpected
-names and duplicates; uploads the three immutable assets; and verifies the
-registry SHA-1 before adding `latest`. It stops if any target stable version
+`npm run check:npm-release` checks manifests, the repository license, and pack
+contents. The unprivileged preparation job builds, tests, packs, and uploads
+the three tarballs with a source-bound SHA-256/SHA-1 manifest. After environment
+approval, the protected publisher checks the artifact ID, SHA-256 digest,
+workflow run, source SHA, package identities, versions, licenses, and tarball
+checksums before contacting npm. It verifies the registry SHA-1 before adding
+`latest`. It stops if any target stable version
 already exists, regardless of contents, because equality of tarball bytes does
 not prove protected OIDC publication or provenance. The packed assets and
 registry metadata need human inspection before approval. The **first stable
@@ -60,11 +63,12 @@ package, configure a GitHub Actions Trusted Publisher with:
 The resolver repository administrator must create and protect the
 `npm-release` GitHub environment, set appropriate required reviewers, and
 verify branch restrictions. The release workflow requests `id-token: write`
-only in its protected publish job, checks out the dispatched SHA from `main`,
-and uses npm 11.21.0 on Node 24. It does not use an npm token in the normal
-release path. The workspace's npm 10.9.11 pin remains for development; the
-release job explicitly installs the CLI needed for OIDC publishing and
-`dist-tag` operations.
+only in its protected publish job, after unprivileged build and pack jobs
+succeed. Both jobs check out the exact dispatched SHA from `main` and pin Node
+24.23.0 with bundled npm 11.21.3, which supports OIDC publishing and
+`dist-tag` operations. The publisher does not install the workspace dependency
+graph or run package build scripts. It does not use an npm token in the normal
+release path. The workspace's npm pin remains for development.
 
 The first publish of each new package needs a separate **approved bootstrap
 prerelease** because npm requires a package to exist before its Trusted
