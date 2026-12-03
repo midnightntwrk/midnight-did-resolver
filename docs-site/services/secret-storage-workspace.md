@@ -52,15 +52,15 @@ The manager uses the shared seed model from `@midnightntwrk/midnight-did-secret-
 
 - `@midnightntwrk/wallet-sdk-hd`:
   - `HDWallet.fromSeed(seed)`
-  - `deriveKey(account, Roles.Metadata, index)`
-- `@midnight-ntwrk/ledger-v8`:
+  - `selectAccount(account).selectRole(4).deriveKeyAt(index)`; role `4` preserves the existing metadata derivation path after SDK 4 removed `Roles.Metadata`
+- `@midnightntwrk/ledger-v9`:
   - ledger/Compact representability checks for derived public keys
 
 ### Derivation convention
 
 The derivation identity is a tuple:
 
-- `(account, role=Metadata, index, candidate, kty, crv)`
+- `(account, role=4 (legacy metadata path), index, candidate, kty, crv)`
 
 `candidate` is incremented when the first deterministic output is not Compact/ledger compatible. This keeps derivation deterministic while guaranteeing a representable key.
 

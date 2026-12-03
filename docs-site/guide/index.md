@@ -13,7 +13,7 @@ just demo
 It runs the resolver and Midnight DID Manager demo on localhost with local
 Midnight infrastructure. The manager is not a production wallet or public DID
 control plane: DID CRUD flows are illustrative, the secret-store passphrase is
-required again after restart, and recovery is not implemented in v0.1.0.
+required again after restart, and recovery is not implemented in the current demo.
 
 - [Local Development](/guide/local-development)
 - [Resolver Getting Started](/guide/getting-started-did-resolver)

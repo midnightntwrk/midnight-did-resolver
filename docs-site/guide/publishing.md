@@ -1,6 +1,7 @@
 # Publishing
 
-The docs site is built with VitePress and is intended to be published as GitHub Pages for this repository.
+The [public docs site](https://midnightntwrk.github.io/midnight-did-resolver/)
+is built with VitePress and deployed through GitHub Pages for this repository.
 
 ## Local build
 
@@ -115,21 +116,16 @@ does not change required checks, branch rules, tags, or registry permissions.
 
 ## Docker publication policy
 
-The channel-aware `.github/workflows/release-docker.yml` described here is the
-workflow change proposed for `develop` in [#165](https://github.com/midnightntwrk/midnight-did-resolver/issues/165).
-It is **not evidence of a release or an already-deployed change to `main`**.
-Until separately reviewed promotion installs it on `main`/the default branch,
-that branch can still contain the older main-only manual and `v*` tag-push
-publisher. Inspect the workflow at the selected ref before planning a release;
-do not create a tag or dispatch an older publisher to test this transition.
-The manual-only rule applies to refs containing the changed workflow. Existing
-tags, images and historical signature identities are not rewritten or removed.
+The channel-aware `.github/workflows/release-docker.yml` in this source is
+manual-only. It does not publish on pushes, merges or `v*` tags. Inspect the
+workflow at the selected ref before planning a release; this documentation does
+not itself authorize publication. Existing tags, images and historical
+signature identities are not rewritten or removed.
 
-The selected next Docker candidate is **`1.0.0-rc.1` (planned, not published)**,
-with root, resolver, manager and secret-storage package base versions `1.0.0`.
-This metadata alignment does not authorize candidate or stable publication.
-Stable `1.0.0` examples are future illustrative usage only after separate
-approval, reviewed `main` promotion and the reconciliation required by #137.
+The stable `1.0.0` source is on `main`, with root, resolver, manager and
+secret-storage package base versions `1.0.0`. Source promotion did not publish
+images. Stable dispatch requires separate approval and the post-promotion
+reconciliation required by #137.
 
 ### Inputs and source eligibility
 
@@ -157,14 +153,13 @@ release plan specifies otherwise. Both images have coherent versions:
 - `ghcr.io/midnightntwrk/midnight-did-resolver-service:<version>`
 - `ghcr.io/midnightntwrk/midnight-did-manager-service:<version>`
 
-Example commands **for a separately approved release, after the selected ref has
-this workflow**, not instructions to publish as part of implementing #165:
+Example commands **only for separately approved releases on verified refs**:
 
 ```bash
-# RC source eligibility; main is also eligible for rc.
+# RC syntax example; no RC release is selected by this rehearsal.
 gh workflow run release-docker.yml --ref develop -f channel=rc -f version=1.0.0-rc.1
 
-# Future illustrative stable usage, only after separate approval/main promotion.
+# Stable dispatch only after approval and verified main promotion.
 # Never dispatch release from develop.
 gh workflow run release-docker.yml --ref main -f channel=release -f version=1.0.0
 ```
@@ -193,7 +188,7 @@ review/promotion process. Follow the [release branch promotion and
 reconciliation](#release-branch-promotion-and-reconciliation) policy, review
 the exact resulting `main` commit, and retain evidence for both images. Do not
 equate a tested `develop` SHA with a later squashed/merged `main` SHA. The
-outstanding RC3 history reconciliation in
+outstanding 1.0.0 post-promotion history reconciliation in
 [#137](https://github.com/midnightntwrk/midnight-did-resolver/issues/137)
 remains a separate PR before that issue can close.
 
