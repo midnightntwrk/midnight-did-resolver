@@ -184,6 +184,11 @@ test("source/workflow identity, SHA, platform and boundary substitution fail clo
     { INPUT_PLATFORMS: "linux/amd64\n" }, { INPUT_PLATFORMS: "linux/386" }, { INPUT_PLATFORMS: "linux/amd64,evil" },
   ]) assert.throws(() => contextFor(patch));
   assert.equal(contextFor({ INPUT_PLATFORMS: "linux/arm64" }).platforms, "linux/arm64");
+  for (const platforms of ["linux/amd64", "linux/arm64", "linux/amd64,linux/amd64"]) {
+    assert.throws(() => contextFor({ INPUT_CHANNEL: "release", INPUT_VERSION: "0.1.0",
+      GITHUB_REF: "refs/heads/main", GITHUB_WORKFLOW_REF: `${workflow}@refs/heads/main`, INPUT_PLATFORMS: platforms }),
+    /requires both/);
+  }
   const context = contextFor();
   checkBoundary(context, JSON.stringify(context));
   for (const [key, value] of Object.entries(context)) {
