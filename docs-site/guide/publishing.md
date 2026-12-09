@@ -122,10 +122,10 @@ workflow at the selected ref before planning a release; this documentation does
 not itself authorize publication. Existing tags, images and historical
 signature identities are not rewritten or removed.
 
-The stable `1.0.0` source is on `main`, with root, resolver, manager and
-secret-storage package base versions `1.0.0`. Source promotion did not publish
-images. Stable dispatch requires separate approval and the post-promotion
-reconciliation required by #137.
+The stable `1.0.0` source must be reviewed and promoted to `main`, with root,
+resolver, manager and secret-storage package base versions `1.0.0`. Source
+promotion does not publish images. Stable dispatch requires `docker-release`
+environment approval and the post-promotion reconciliation required by #137.
 
 ### Inputs and source eligibility
 
@@ -174,6 +174,16 @@ summary records source ref/SHA, channel, version, platforms and both final index
 digests. Inspect the recorded SHA and required checks against the reviewed
 release plan; branch eligibility alone is not authorization.
 
+Both services are first built under source/version-specific staging tags. The
+workflow refuses an existing exact-version tag, verifies signatures, per-platform
+SPDX SBOM and SLSA provenance attestations, scans every requested platform for
+HIGH/CRITICAL vulnerabilities, and checks `/health` from each digest-pinned
+container. Only then does it assign and verify the two exact-version tags. For
+stable releases, it assigns `latest` to both images only after both version tags
+verify. The registry tag updates remain sequential; if a later update fails,
+the run fails and must be investigated before consumers treat the version as
+released. Never blindly rerun it or overwrite an exact-version tag.
+
 For refs containing the new workflow, branch pushes, merges and `v*` tag pushes
 cannot trigger Docker publication. Ordinary CI, security scanning and the
 separate Pages workflow retain their existing triggers. Git tags are no longer
@@ -194,24 +204,24 @@ remains a separate PR before that issue can close.
 
 Publication eligibility is not release approval. Preserve signed commits,
 code-owner/release reviews, branch protections, registry permissions and all
-security gates. The current baseline workflow declares no protected release
-environment; adding one or changing eligible branches/reviewers requires separate
-authorization. If an environment is introduced separately, it must explicitly
-permit the intended source branch **and** enforce its release approvals; never
-bypass it to obtain a develop RC.
+security gates. Configure the `docker-release` environment with named reviewers
+and an explicit `main` branch policy before stable dispatch. Its approval must
+occur before the staging job starts. `docker-rc` is separate so a develop RC
+does not consume a stable release approval.
 
 The broader go/no-go obligations in
 [#109](https://github.com/midnightntwrk/midnight-did-resolver/issues/109) and
 [#92](https://github.com/midnightntwrk/midnight-did-resolver/issues/92) still apply:
 reviewed/reconciled source, both-platform vulnerability scans and explicit risk
-acceptances, immutable exact-version policy, staged/atomic two-service publication,
+acceptances, immutable exact-version policy, staged two-service publication,
 verified signatures/SBOM/provenance, digest-pinned runtime/restart/persistence
-checks, and an authoritative release evidence/rollback record. The current
-sequential builds/signing are **not atomic**, do not enforce exact-tag immutability,
-and can leave partial or unsigned publication on failure; do not blindly rerun
-or overwrite a version. This bounded policy change does not complete those
-controls, waive their gates or authorize candidate/stable publication. Binary/artifact
-scope in [#40](https://github.com/midnightntwrk/midnight-did-resolver/issues/40)
+checks, and an authoritative release evidence/rollback record. GitHub Container
+Registry cannot move both image tags in one transaction; the workflow minimizes
+the partial-publication window and withholds `latest` until both exact tags
+verify. A failed run is not a completed release. This workflow does not itself
+create an immutable GitHub Release or prove manager persistence across restart;
+complete those checks and the evidence record before announcing stable 1.0.0.
+Binary/artifact scope in [#40](https://github.com/midnightntwrk/midnight-did-resolver/issues/40)
 is also separate. Passing non-publishing tests is not publication evidence.
 
 ## Container image verification
