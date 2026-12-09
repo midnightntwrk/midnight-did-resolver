@@ -244,14 +244,19 @@ jobs:
           tags: midnight-did-${{ matrix.application.name }}:ci-${{ matrix.platform.tag }}
 
       - name: Fail on critical or high container vulnerabilities
-        uses: docker/scout-action@7c6b6c3f7844478ace1ffd4e7aef649053d1f87d # v1.24.0
-        with:
-          command: cves
-          image: local://midnight-did-${{ matrix.application.name }}:ci-${{ matrix.platform.tag }}
-          platform: ${{ matrix.platform.name }}
-          only-severities: critical,high
-          exit-code: true
-          summary: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v1.30.0 --repo docker/scout-cli \
+            --pattern docker-scout_1.30.0_linux_amd64.tar.gz
+          echo 'bd8d24896d2aa0f9e01d25830ac53cfd416a3254f8fbfce2cb10bcd7a1afe152  docker-scout_1.30.0_linux_amd64.tar.gz' | sha256sum --check
+          mkdir -p "${RUNNER_TEMP}/scout"
+          tar -xzf docker-scout_1.30.0_linux_amd64.tar.gz -C "${RUNNER_TEMP}/scout"
+          "${RUNNER_TEMP}/scout/docker-scout" cves \
+            "local://midnight-did-${{ matrix.application.name }}:ci-${{ matrix.platform.tag }}" \
+            --platform "${{ matrix.platform.name }}" \
+            --only-severity critical,high --exit-code
 
   required-ci:
     name: Required CI
