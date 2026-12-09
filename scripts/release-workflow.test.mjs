@@ -47,7 +47,7 @@ function checkWorkflow(w, c) {
   assert.equal(job.needs, "validate-dispatch");
   assert.equal(normalize(job.if), releaseIf);
   assert.equal(job.environment, "${{ inputs.channel == 'release' && 'docker-release' || 'docker-rc' }}");
-  assert.deepEqual(job.permissions, { contents: "read", packages: "write", "id-token": "write" });
+  assert.deepEqual(job.permissions, { actions: "read", contents: "read", packages: "write", "id-token": "write" });
   assert.deepEqual(job.env, { INPUT_CHANNEL: "${{ inputs.channel }}", INPUT_VERSION: "${{ inputs.version }}", INPUT_PLATFORMS: "${{ inputs.platforms }}" });
   const steps = job.steps;
   assert.equal(steps.length, 20);
@@ -68,8 +68,10 @@ function checkWorkflow(w, c) {
   assert.equal(steps[4].uses, "docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f");
   assert.equal(steps[5].uses, "docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9");
   assert.deepEqual(steps[5].with, { registry: "ghcr.io", username: "${{ github.repository_owner }}", password: "${{ secrets.GITHUB_TOKEN }}" });
-  assert.equal(steps[6].run, "node scripts/release-context.mjs preflight");
-  assert.deepEqual(steps[6].env, { RELEASE_CONTEXT: output("meta", "context") });
+  assert.match(steps[6].run, /gh api repos\/midnightntwrk\/midnight-did-resolver\/environments\/docker-release/);
+  assert.match(steps[6].run, /required_reviewers/);
+  assert.match(steps[6].run, /node scripts\/release-context\.mjs preflight/);
+  assert.deepEqual(steps[6].env, { CHANNEL: "${{ inputs.channel }}", GH_TOKEN: "${{ github.token }}", RELEASE_CONTEXT: output("meta", "context") });
   for (const [index, service] of [[7, "resolver"], [9, "manager"]]) {
     const boundary = steps[index];
     assert.equal(boundary.id, `${service}_context`);

@@ -60,6 +60,7 @@ jobs:
     timeout-minutes: 90
     environment: ${{ inputs.channel == 'release' && 'docker-release' || 'docker-rc' }}
     permissions:
+      actions: read
       contents: read
       packages: write
       id-token: write
@@ -101,8 +102,17 @@ jobs:
 
       - name: Refuse existing exact-version tags
         env:
+          CHANNEL: ${{ inputs.channel }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_CONTEXT: ${{ steps.meta.outputs.context }}
-        run: node scripts/release-context.mjs preflight
+        run: |
+          set -euo pipefail
+          if [[ "${CHANNEL}" == release ]]; then
+            gh api repos/midnightntwrk/midnight-did-resolver/environments/docker-release |
+              jq --exit-status '([.protection_rules[]? | select(.type == "required_reviewers" and ((.reviewers | length) > 0))] | length > 0) and
+                ((.deployment_branch_policy.protected_branches == true) or (.deployment_branch_policy.custom_branch_policies == true))'
+          fi
+          node scripts/release-context.mjs preflight
 
       - name: Revalidate actual resolver publication inputs
         id: resolver_context
