@@ -103,8 +103,11 @@ function checkWorkflow(w, c) {
   assert.match(steps[15].run, /sha256sum --check/);
   assert.match(steps[16].run, /--severity CRITICAL,HIGH --exit-code 1/);
   assert.match(steps[16].run, /--platform "\$platform"/);
-  assert.match(steps[17].run, /docker run --rm --detach --publish-all --platform "\$platform" "\$image"/);
+  assert.match(steps[17].run, /docker run --detach --publish-all --platform "\$platform" "\$image"/);
   assert.match(steps[17].run, /\/health/);
+  assert.match(steps[17].run, /--retry-all-errors/);
+  assert.match(steps[17].run, /docker logs "\$container"/);
+  assert.match(steps[17].run, /docker rm --force "\$container"/);
   assert.deepEqual(c.on, { push: { branches: ["develop", "main"] }, pull_request: { branches: ["develop", "main"] }, workflow_dispatch: {} });
   assert.ok(c.jobs.validate.steps.some((s) => s.run === "npm run test:release-policy" && s.if === undefined && s["continue-on-error"] === undefined));
   assert.ok(c.jobs.validate.steps.some((s) => s.run === "npm audit --omit=dev --audit-level=high"));
