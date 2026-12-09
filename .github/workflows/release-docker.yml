@@ -219,7 +219,7 @@ jobs:
         run: |
           set -euo pipefail
           container=''
-          trap 'if [[ -n "$container" ]]; then docker stop "$container" >/dev/null || true; fi' EXIT
+          trap 'if [[ -n "$container" ]]; then docker rm --force "$container" >/dev/null 2>&1 || true; fi' EXIT
           for platform in ${PLATFORMS//,/ }; do
             for service in resolver manager; do
               if [[ "$service" == resolver ]]; then
@@ -229,12 +229,16 @@ jobs:
                 image="${MANAGER_IMAGE}@${MANAGER_DIGEST}"
                 port=3010
               fi
-              container=$(docker run --rm --detach --publish-all --platform "$platform" "$image")
+              container=$(docker run --detach --publish-all --platform "$platform" "$image")
               host_port=$(docker port "$container" "${port}/tcp" | head -n 1 | awk -F: '{print $NF}')
               test -n "$host_port"
-              curl --fail --retry 30 --retry-delay 2 --retry-connrefused \
-                "http://127.0.0.1:${host_port}/health" | jq --exit-status '.status == "ok"'
-              docker stop "$container" >/dev/null
+              if ! curl --fail --retry 30 --retry-delay 2 --retry-connrefused \
+                --retry-all-errors --max-time 10 \
+                "http://127.0.0.1:${host_port}/health" | jq --exit-status '.status == "ok"'; then
+                docker logs "$container" >&2 || true
+                exit 1
+              fi
+              docker rm --force "$container" >/dev/null
               container=''
             done
           done
