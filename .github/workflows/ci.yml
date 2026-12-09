@@ -244,12 +244,10 @@ jobs:
           tags: midnight-did-${{ matrix.application.name }}:ci-${{ matrix.platform.tag }}
 
       - name: Fail on critical or high container vulnerabilities
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download v0.77.0 --repo aquasecurity/trivy \
-            --pattern trivy_0.77.0_Linux-64bit.tar.gz
+          curl --fail --location --retry 3 --output trivy_0.77.0_Linux-64bit.tar.gz \
+            https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
           echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy_0.77.0_Linux-64bit.tar.gz' | sha256sum --check
           mkdir -p "${RUNNER_TEMP}/trivy"
           tar -xzf trivy_0.77.0_Linux-64bit.tar.gz -C "${RUNNER_TEMP}/trivy" trivy
