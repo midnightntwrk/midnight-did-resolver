@@ -94,9 +94,8 @@ This repository supports the optional Pi shell for structured `dev-loops` workfl
 ## Docker demo
 
 The `demo/` directory provides a reproducible Docker Compose setup using the
-locally built Ledger9 resolver and manager images together with node 2.1.101,
-indexer 4.4.101 and proof-server 9.0.1. Older published service RC images are
-not compatible with this topology:
+Ledger9 resolver and manager images together with node 2.1.101, indexer
+4.4.101 and proof-server 9.0.1. Build the current source locally with:
 
 ```bash
 just demo
@@ -107,7 +106,8 @@ manager state in `~/.midnight-did/manager` between runs. Copy
 `demo/.env.example` to `demo/.env` to override image references, host ports, or
 the manager data directory. Open the resolver at `http://127.0.0.1:3001` and the
 manager wallet at `http://127.0.0.1:3010/wallet`. See
-``demo/README.md`` for the complete command reference.
+``demo/README.md`` for the published 1.0.0 image option and
+the complete command reference.
 
 ## Docker image publishing
 
@@ -131,21 +131,24 @@ metadata or implicit version fallback is accepted; the full tag must fit 128
 characters. Both images use the same version and exact dispatched source SHA,
 with default `linux/amd64,linux/arm64` builds, provenance/SBOM attestations and
 keyless digest signatures verified against the exact source workflow identity.
+The workflow builds under staging tags, then checks signatures, both platform
+attestations, HIGH/CRITICAL vulnerabilities and digest-pinned health before
+creating either exact-version tag. It updates `latest` only after both stable
+version tags verify. Existing exact-version tags stop the run.
 
-The stable `1.0.0` source is on `main`. The four runtime manifests use base
-`1.0.0`; source promotion did not publish images. A stable dispatch requires
-separate release approval and post-promotion history reconciliation.
-
-Example **only after separate release approval on the verified `main` ref**:
-
-```bash
-gh workflow run release-docker.yml --ref main -f channel=release -f version=1.0.0
-```
+The [1.0.0 release](https://github.com/midnightntwrk/midnight-did-resolver/releases/tag/v1.0.0)
+was published from `main` at source commit
+`0997393fa4777c37c3aa07798591db4b2fca028e` by the
+[approved release run](https://github.com/midnightntwrk/midnight-did-resolver/actions/runs/48387718284).
+Both `1.0.0` and `latest` tags point to the verified release digests. The four
+runtime manifests retain base version `1.0.0`. Future stable dispatches require
+separate `docker-release` environment approval; RC runs use `docker-rc`.
 
 Pushes, merges and `v*` tags do not publish from refs containing this workflow.
-Confirm the workflow at the selected ref before dispatch. Existing artifacts
-remain untouched. Source eligibility is not release authorization, and the
-security/reconciliation gates in #109/#137 remain outstanding.
+Confirm the workflow at the selected ref before dispatch. Existing exact-version
+tags are immutable. Source eligibility is not release authorization. Track
+remaining release follow-up in [#109](https://github.com/midnightntwrk/midnight-did-resolver/issues/109)
+and [#92](https://github.com/midnightntwrk/midnight-did-resolver/issues/92).
 
 See `Publishing` for the
 transition, input contract, stable promotion/approval prerequisites and exact
