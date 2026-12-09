@@ -22,6 +22,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: docker-publication-${{ inputs.channel == 'release' && 'stable' || inputs.version }}
+  cancel-in-progress: false
+
 jobs:
   validate-dispatch:
     name: Validate manual publication source
@@ -46,7 +50,7 @@ jobs:
           esac
 
   release:
-    name: Build and push resolver + manager images
+    name: Stage, verify and publish resolver + manager images
     needs: validate-dispatch
     if: >-
       github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' &&
@@ -54,6 +58,7 @@ jobs:
        (inputs.channel == 'release' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    environment: ${{ inputs.channel == 'release' && 'docker-release' || 'docker-rc' }}
     permissions:
       contents: read
       packages: write
@@ -94,13 +99,18 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Refuse existing exact-version tags
+        env:
+          RELEASE_CONTEXT: ${{ steps.meta.outputs.context }}
+        run: node scripts/release-context.mjs preflight
+
       - name: Revalidate actual resolver publication inputs
         id: resolver_context
         env:
           RELEASE_CONTEXT: ${{ steps.meta.outputs.context }}
         run: node scripts/release-context.mjs boundary
 
-      - name: Build and push resolver image
+      - name: Build and push resolver staging image
         id: build_resolver
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
@@ -122,7 +132,7 @@ jobs:
           RELEASE_CONTEXT: ${{ steps.meta.outputs.context }}
         run: node scripts/release-context.mjs boundary
 
-      - name: Build and push manager image
+      - name: Build and push manager staging image
         id: build_manager
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
@@ -156,6 +166,75 @@ jobs:
           RESOLVER_DIGEST: ${{ steps.build_resolver.outputs.digest }}
           MANAGER_DIGEST: ${{ steps.build_manager.outputs.digest }}
         run: node scripts/release-context.mjs verify
+
+      - name: Verify published platform SBOM and provenance attestations
+        env:
+          RELEASE_CONTEXT: ${{ steps.meta.outputs.context }}
+          RESOLVER_DIGEST: ${{ steps.build_resolver.outputs.digest }}
+          MANAGER_DIGEST: ${{ steps.build_manager.outputs.digest }}
+        run: node scripts/release-context.mjs attest
+
+      - name: Install pinned Trivy scanner
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output trivy_0.77.0_Linux-64bit.tar.gz \
+            https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy_0.77.0_Linux-64bit.tar.gz' | sha256sum --check
+          mkdir -p "${RUNNER_TEMP}/trivy"
+          tar -xzf trivy_0.77.0_Linux-64bit.tar.gz -C "${RUNNER_TEMP}/trivy" trivy
+
+      - name: Scan both published staging images on every target platform
+        env:
+          PLATFORMS: ${{ steps.meta.outputs.platforms }}
+          RESOLVER_IMAGE: ${{ steps.meta.outputs.resolver_build_image }}
+          MANAGER_IMAGE: ${{ steps.meta.outputs.manager_build_image }}
+          RESOLVER_DIGEST: ${{ steps.build_resolver.outputs.digest }}
+          MANAGER_DIGEST: ${{ steps.build_manager.outputs.digest }}
+        run: |
+          set -euo pipefail
+          for platform in ${PLATFORMS//,/ }; do
+            "${RUNNER_TEMP}/trivy/trivy" image --platform "$platform" --image-src remote \
+              --scanners vuln --severity CRITICAL,HIGH --exit-code 1 "${RESOLVER_IMAGE}@${RESOLVER_DIGEST}"
+            "${RUNNER_TEMP}/trivy/trivy" image --platform "$platform" --image-src remote \
+              --scanners vuln --severity CRITICAL,HIGH --exit-code 1 "${MANAGER_IMAGE}@${MANAGER_DIGEST}"
+          done
+
+      - name: Smoke both published staging images by digest and platform
+        env:
+          PLATFORMS: ${{ steps.meta.outputs.platforms }}
+          RESOLVER_IMAGE: ${{ steps.meta.outputs.resolver_build_image }}
+          MANAGER_IMAGE: ${{ steps.meta.outputs.manager_build_image }}
+          RESOLVER_DIGEST: ${{ steps.build_resolver.outputs.digest }}
+          MANAGER_DIGEST: ${{ steps.build_manager.outputs.digest }}
+        run: |
+          set -euo pipefail
+          container=''
+          trap 'if [[ -n "$container" ]]; then docker stop "$container" >/dev/null || true; fi' EXIT
+          for platform in ${PLATFORMS//,/ }; do
+            for service in resolver manager; do
+              if [[ "$service" == resolver ]]; then
+                image="${RESOLVER_IMAGE}@${RESOLVER_DIGEST}"
+                port=3001
+              else
+                image="${MANAGER_IMAGE}@${MANAGER_DIGEST}"
+                port=3010
+              fi
+              container=$(docker run --rm --detach --publish-all --platform "$platform" "$image")
+              host_port=$(docker port "$container" "${port}/tcp" | head -n 1 | awk -F: '{print $NF}')
+              test -n "$host_port"
+              curl --fail --retry 30 --retry-delay 2 --retry-connrefused \
+                "http://127.0.0.1:${host_port}/health" | jq --exit-status '.status == "ok"'
+              docker stop "$container" >/dev/null
+              container=''
+            done
+          done
+
+      - name: Publish exact-version tags, then latest for stable
+        env:
+          RELEASE_CONTEXT: ${{ steps.meta.outputs.context }}
+          RESOLVER_DIGEST: ${{ steps.build_resolver.outputs.digest }}
+          MANAGER_DIGEST: ${{ steps.build_manager.outputs.digest }}
+        run: node scripts/release-context.mjs publish
 
       - name: Print exact source and image digests
         env:

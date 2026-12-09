@@ -24,7 +24,8 @@ const scopeMigratedRefs = new Map([
   ["@midnightntwrk/midnight-js-types", "5.0.3"],
   ["@midnightntwrk/midnight-js-fetch-zk-config-provider", "5.0.3"],
   ["@midnightntwrk/midnight-js-node-zk-config-provider", "5.0.3"],
-  ["@midnightntwrk/wallet-sdk-address-format", "4.0.1"],
+  // Temporary exact candidate replaces the GPL codec chain until stable 4.0.2.
+  ["@midnightntwrk/wallet-sdk-address-format", "4.0.2-canary.20261208123423-38c7ac3"],
   ["@midnightntwrk/wallet-sdk-hd", "4.0.0"],
 ]);
 
