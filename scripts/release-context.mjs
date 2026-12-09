@@ -1,7 +1,8 @@
 // This file is part of midnightntwrk/midnight-did-resolver.
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,14 +49,23 @@ export function resolveContext(env, versions) {
   const platforms = env.INPUT_PLATFORMS || "linux/amd64,linux/arm64";
   requireThat(/^linux\/(amd64|arm64)(,linux\/(amd64|arm64))*$/.test(platforms) && !/\s/.test(platforms),
     "Unsupported build platforms");
+  if (channel === "release") {
+    requireThat(new Set(platforms.split(",")).size === 2 &&
+      platforms.includes("linux/amd64") && platforms.includes("linux/arm64"),
+    "Stable publication requires both linux/amd64 and linux/arm64");
+  }
   const image = (service) => `ghcr.io/midnightntwrk/midnight-did-${service}-service:${version}`;
-  const tags = (service) => [image(service), ...(channel === "release" ? [image(service).replace(/:[^:]+$/, ":latest")] : [])].join("\n");
+  // Build stable candidates without exposing either final tag before both
+  // services pass signature, attestation, vulnerability and runtime checks.
+  const stage = `stage-${source_sha.slice(0, 12)}-${createHash("sha256").update(version).digest("hex").slice(0, 12)}`;
+  const buildImage = (service) => image(service).replace(/:[^:]+$/, `:${stage}`);
   return {
     channel, version, base, ref, source_sha, platforms,
     identity: `https://github.com/${workflow_ref}`,
     issuer: "https://token.actions.githubusercontent.com",
     resolver_image: image("resolver"), manager_image: image("manager"),
-    resolver_tags: tags("resolver"), manager_tags: tags("manager"),
+    resolver_build_image: buildImage("resolver"), manager_build_image: buildImage("manager"),
+    resolver_tags: buildImage("resolver"), manager_tags: buildImage("manager"),
   };
 }
 
@@ -70,8 +80,71 @@ export function validateDigests(env) {
   }
 }
 
+const docker = (...args) => execFileSync("docker", args, { encoding: "utf8" });
+const reference = (context, service, digest) => `${context[`${service}_build_image`]}@${digest}`;
+
+function inspectDigest(image) {
+  const result = docker("buildx", "imagetools", "inspect", image);
+  const digest = result.match(/^Digest:\s+(sha256:[0-9a-f]{64})\s*$/m)?.[1];
+  requireThat(Boolean(digest), `Missing index digest for ${image}`);
+  return digest;
+}
+
+function requireVacantTags(context) {
+  for (const service of ["resolver", "manager"]) {
+    const image = context[`${service}_image`];
+    const result = spawnSync("docker", ["buildx", "imagetools", "inspect", image], { encoding: "utf8" });
+    requireThat(result.error === undefined, `Cannot check existing ${image}: ${result.error?.message}`);
+    if (result.status === 0) throw new Error(`Version tag already exists: ${image}`);
+    requireThat(/not found/i.test(`${result.stdout}\n${result.stderr}`),
+      `Cannot prove version tag is vacant: ${image}: ${result.stderr}`);
+  }
+}
+
+function verifyAttestations(context, env) {
+  for (const service of ["resolver", "manager"]) {
+    const image = reference(context, service, env[`${service.toUpperCase()}_DIGEST`]);
+    const index = JSON.parse(docker("buildx", "imagetools", "inspect", "--raw", image));
+    for (const platform of context.platforms.split(",")) {
+      const [os, architecture] = platform.split("/");
+      const manifest = index.manifests?.find((item) => item.platform?.os === os && item.platform?.architecture === architecture);
+      requireThat(Boolean(manifest), `${image} is missing ${platform}`);
+      const attestation = index.manifests?.find((item) =>
+        item.annotations?.["vnd.docker.reference.type"] === "attestation-manifest" &&
+        item.annotations?.["vnd.docker.reference.digest"] === manifest.digest);
+      requireThat(Boolean(attestation), `${image} is missing ${platform} attestations`);
+      const repositoryImage = context[`${service}_build_image`].replace(/:[^:]+$/, "");
+      const document = JSON.parse(docker("buildx", "imagetools", "inspect", "--raw", `${repositoryImage}@${attestation.digest}`));
+      const types = new Set(document.layers?.map((layer) => layer.annotations?.["in-toto.io/predicate-type"]));
+      for (const predicate of ["https://spdx.dev/Document", "https://slsa.dev/provenance/v1"]) {
+        requireThat(types.has(predicate), `${image} is missing ${predicate} for ${platform}`);
+      }
+      console.log(`${service} ${platform}: SPDX SBOM and SLSA provenance present`);
+    }
+  }
+}
+
+function publishValidated(context, env) {
+  requireVacantTags(context);
+  for (const service of ["resolver", "manager"]) {
+    const digest = env[`${service.toUpperCase()}_DIGEST`];
+    const image = context[`${service}_image`];
+    docker("buildx", "imagetools", "create", "--tag", image, reference(context, service, digest));
+    requireThat(inspectDigest(image) === digest, `Published ${image} digest differs from approved candidate`);
+  }
+  // Move floating tags only after both exact-version tags have been verified.
+  if (context.channel === "release") {
+    for (const service of ["resolver", "manager"]) {
+      const digest = env[`${service.toUpperCase()}_DIGEST`];
+      const image = context[`${service}_image`].replace(/:[^:]+$/, ":latest");
+      docker("buildx", "imagetools", "create", "--tag", image, reference(context, service, digest));
+      requireThat(inspectDigest(image) === digest, `Published ${image} digest differs from approved candidate`);
+    }
+  }
+}
+
 export function run(command, env = process.env) {
-  requireThat(["resolve", "boundary", "sign", "verify", "summary"].includes(command), "Unknown release command");
+  requireThat(["resolve", "boundary", "preflight", "sign", "verify", "attest", "publish", "summary"].includes(command), "Unknown release command");
   const versions = manifests.map((path) => JSON.parse(readFileSync(path, "utf8")).version);
   const context = resolveContext(env, versions);
   const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
@@ -84,11 +157,15 @@ export function run(command, env = process.env) {
     for (const [key, value] of Object.entries({ ...context, context: JSON.stringify(context) })) {
       appendFileSync(env.GITHUB_OUTPUT, `${key}<<RELEASE_OUTPUT\n${value}\nRELEASE_OUTPUT\n`);
     }
+  } else if (command === "preflight") {
+    requireVacantTags(context);
   } else {
     validateDigests(env);
+    if (command === "attest") verifyAttestations(context, env);
+    if (command === "publish") publishValidated(context, env);
     for (const service of ["resolver", "manager"]) {
       const digest = env[`${service.toUpperCase()}_DIGEST`];
-      const image = `${context[`${service}_image`]}@${digest}`;
+      const image = reference(context, service, digest);
       if (command === "sign") {
         execFileSync("cosign", ["sign", "--yes", image], { stdio: "inherit" });
       } else if (command === "verify") {
@@ -98,7 +175,7 @@ export function run(command, env = process.env) {
           "--certificate-github-workflow-sha", context.source_sha,
           "--certificate-github-workflow-trigger", "workflow_dispatch"], { stdio: "inherit" });
       } else {
-        console.log(`${service}=${image}`);
+        if (command === "summary") console.log(`${service}=${context[`${service}_image`]}@${digest}`);
       }
     }
     if (command === "summary") {

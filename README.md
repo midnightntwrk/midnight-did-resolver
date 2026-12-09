@@ -128,10 +128,16 @@ metadata or implicit version fallback is accepted; the full tag must fit 128
 characters. Both images use the same version and exact dispatched source SHA,
 with default `linux/amd64,linux/arm64` builds, provenance/SBOM attestations and
 keyless digest signatures verified against the exact source workflow identity.
+The workflow builds under staging tags, then checks signatures, both platform
+attestations, HIGH/CRITICAL vulnerabilities and digest-pinned health before
+creating either exact-version tag. It updates `latest` only after both stable
+version tags verify. Existing exact-version tags stop the run.
 
-The stable `1.0.0` source is on `main`. The four runtime manifests use base
-`1.0.0`; source promotion did not publish images. A stable dispatch requires
-separate release approval and post-promotion history reconciliation.
+The stable `1.0.0` source must first be reviewed and promoted to `main`. The
+four runtime manifests use base `1.0.0`; source promotion does not publish
+images. Stable dispatch waits for the `docker-release` environment approval;
+configure that environment with the intended reviewer and `main` branch policy
+before dispatch. RC runs use the separate `docker-rc` environment.
 
 Example **only after separate release approval on the verified `main` ref**:
 

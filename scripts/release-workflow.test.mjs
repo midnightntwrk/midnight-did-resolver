@@ -33,6 +33,7 @@ function checkWorkflow(w, c) {
   } } });
   assert.deepEqual(w.permissions, { contents: "read" });
   assert.equal(w.env, undefined);
+  assert.deepEqual(w.concurrency, { group: "docker-publication-${{ inputs.channel == 'release' && 'stable' || inputs.version }}", "cancel-in-progress": false });
   assert.deepEqual(Object.keys(w.jobs).sort(), ["release", "validate-dispatch"]);
   const preflight = w.jobs["validate-dispatch"];
   assert.deepEqual(preflight.permissions, {});
@@ -45,10 +46,11 @@ function checkWorkflow(w, c) {
   const job = w.jobs.release;
   assert.equal(job.needs, "validate-dispatch");
   assert.equal(normalize(job.if), releaseIf);
-  assert.deepEqual(job.permissions, { contents: "read", packages: "write", "id-token": "write" });
+  assert.equal(job.environment, "${{ inputs.channel == 'release' && 'docker-release' || 'docker-rc' }}");
+  assert.deepEqual(job.permissions, { actions: "read", contents: "read", packages: "write", "id-token": "write" });
   assert.deepEqual(job.env, { INPUT_CHANNEL: "${{ inputs.channel }}", INPUT_VERSION: "${{ inputs.version }}", INPUT_PLATFORMS: "${{ inputs.platforms }}" });
   const steps = job.steps;
-  assert.equal(steps.length, 14);
+  assert.equal(steps.length, 20);
   for (const step of steps) {
     assert.equal(step.if, undefined, "No consumer or validation step may be skipped");
     assert.equal(step["continue-on-error"], undefined);
@@ -66,7 +68,11 @@ function checkWorkflow(w, c) {
   assert.equal(steps[4].uses, "docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f");
   assert.equal(steps[5].uses, "docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9");
   assert.deepEqual(steps[5].with, { registry: "ghcr.io", username: "${{ github.repository_owner }}", password: "${{ secrets.GITHUB_TOKEN }}" });
-  for (const [index, service] of [[6, "resolver"], [8, "manager"]]) {
+  assert.match(steps[6].run, /gh api repos\/midnightntwrk\/midnight-did-resolver\/environments\/docker-release/);
+  assert.match(steps[6].run, /required_reviewers/);
+  assert.match(steps[6].run, /node scripts\/release-context\.mjs preflight/);
+  assert.deepEqual(steps[6].env, { CHANNEL: "${{ inputs.channel }}", GH_TOKEN: "${{ github.token }}", RELEASE_CONTEXT: output("meta", "context") });
+  for (const [index, service] of [[7, "resolver"], [9, "manager"]]) {
     const boundary = steps[index];
     assert.equal(boundary.id, `${service}_context`);
     assert.equal(boundary.run, "node scripts/release-context.mjs boundary");
@@ -82,9 +88,9 @@ function checkWorkflow(w, c) {
     });
     assert.equal(build.env, undefined);
   }
-  assert.equal(steps[10].uses, "sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5");
-  assert.deepEqual(steps[10].with, { "cosign-release": "v2.6.1" });
-  for (const [index, command] of [[11, "sign"], [12, "verify"], [13, "summary"]]) {
+  assert.equal(steps[11].uses, "sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5");
+  assert.deepEqual(steps[11].with, { "cosign-release": "v2.6.1" });
+  for (const [index, command] of [[12, "sign"], [13, "verify"], [14, "attest"], [18, "publish"], [19, "summary"]]) {
     // Index assertions also ensure no mutation step intervenes between a
     // boundary and its consumer.
     const step = steps[index];
@@ -94,6 +100,11 @@ function checkWorkflow(w, c) {
       RESOLVER_DIGEST: output("build_resolver", "digest"), MANAGER_DIGEST: output("build_manager", "digest"),
     });
   }
+  assert.match(steps[15].run, /sha256sum --check/);
+  assert.match(steps[16].run, /--severity CRITICAL,HIGH --exit-code 1/);
+  assert.match(steps[16].run, /--platform "\$platform"/);
+  assert.match(steps[17].run, /docker run --rm --detach --publish-all --platform "\$platform" "\$image"/);
+  assert.match(steps[17].run, /\/health/);
   assert.deepEqual(c.on, { push: { branches: ["develop", "main"] }, pull_request: { branches: ["develop", "main"] }, workflow_dispatch: {} });
   assert.ok(c.jobs.validate.steps.some((s) => s.run === "npm run test:release-policy" && s.if === undefined && s["continue-on-error"] === undefined));
   assert.ok(c.jobs.validate.steps.some((s) => s.run === "npm audit --omit=dev --audit-level=high"));
@@ -137,19 +148,24 @@ test("unsafe workflow mutations are rejected: triggers, source, tags/latest, ide
     (w) => { w.jobs.release.steps[1].with["package-manager-cache"] = true; },
     (w) => { w.jobs.release.steps[1].with.cache = "npm"; },
     (w) => { w.jobs.release.env.GITHUB_SHA = "attacker"; },
+    (w) => { w.jobs.release.environment = "docker-rc"; },
     (w) => { w.jobs.release.steps[6].run = "true"; },
-    (w) => { w.jobs.release.steps[8].env.RELEASE_CONTEXT = "{}"; },
-    (w) => { w.jobs.release.steps[7].with.tags = "ghcr.io/midnightntwrk/midnight-did-resolver-service:latest"; },
-    (w) => { w.jobs.release.steps[9].with.tags = output("meta", "manager_tags"); },
-    (w) => { w.jobs.release.steps[7].with.labels = "org.opencontainers.image.revision=wrong"; },
-    (w) => { w.jobs.release.steps[9].with.context = "https://github.com/attacker/repo.git"; },
-    (w) => { w.jobs.release.steps[7].with.provenance = false; },
-    (w) => { w.jobs.release.steps[9].with.sbom = false; },
-    (w) => { w.jobs.release.steps[6]["continue-on-error"] = true; },
-    (w) => { w.jobs.release.steps[8].if = "false"; },
-    (w) => { w.jobs.release.steps[11].env.RESOLVER_DIGEST = "sha256:wrong"; },
-    (w) => { w.jobs.release.steps[12].run = "cosign verify --certificate-identity-regexp '.*' attacker:latest"; },
-    (w) => { w.jobs.release.steps[10].with["cosign-release"] = "main"; },
+    (w) => { w.jobs.release.steps[9].env.RELEASE_CONTEXT = "{}"; },
+    (w) => { w.jobs.release.steps[8].with.tags = "ghcr.io/midnightntwrk/midnight-did-resolver-service:latest"; },
+    (w) => { w.jobs.release.steps[10].with.tags = output("meta", "manager_tags"); },
+    (w) => { w.jobs.release.steps[8].with.labels = "org.opencontainers.image.revision=wrong"; },
+    (w) => { w.jobs.release.steps[10].with.context = "https://github.com/attacker/repo.git"; },
+    (w) => { w.jobs.release.steps[8].with.provenance = false; },
+    (w) => { w.jobs.release.steps[10].with.sbom = false; },
+    (w) => { w.jobs.release.steps[7]["continue-on-error"] = true; },
+    (w) => { w.jobs.release.steps[9].if = "false"; },
+    (w) => { w.jobs.release.steps[12].env.RESOLVER_DIGEST = "sha256:wrong"; },
+    (w) => { w.jobs.release.steps[13].run = "cosign verify --certificate-identity-regexp '.*' attacker:latest"; },
+    (w) => { w.jobs.release.steps[11].with["cosign-release"] = "main"; },
+    (w) => { w.jobs.release.steps[14].run = "true"; },
+    (w) => { w.jobs.release.steps[16].run = "true"; },
+    (w) => { w.jobs.release.steps[17].run = "true"; },
+    (w) => { w.jobs.release.steps[18].run = "true"; },
     (w) => { w.jobs.release.permissions.contents = "write"; },
   ];
   for (const mutate of mutations) {
