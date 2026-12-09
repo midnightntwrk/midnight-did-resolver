@@ -223,12 +223,22 @@ jobs:
           for platform in ${PLATFORMS//,/ }; do
             for service in resolver manager; do
               if [[ "$service" == resolver ]]; then
-                image="${RESOLVER_IMAGE}@${RESOLVER_DIGEST}"
+                index_ref="${RESOLVER_IMAGE}@${RESOLVER_DIGEST}"
+                image_repo="${RESOLVER_IMAGE%:*}"
                 port=3001
               else
-                image="${MANAGER_IMAGE}@${MANAGER_DIGEST}"
+                index_ref="${MANAGER_IMAGE}@${MANAGER_DIGEST}"
+                image_repo="${MANAGER_IMAGE%:*}"
                 port=3010
               fi
+              # Docker's classic image store cannot pull two platforms under one
+              # index digest in the same runner. Resolve each child from that index.
+              manifest_digest=$(docker buildx imagetools inspect --raw "$index_ref" |
+                jq --arg platform "$platform" --exit-status --raw-output \
+                  '[.manifests[] | select(.platform.os + "/" + .platform.architecture == $platform) | .digest] |
+                   if length == 1 then .[0] else error("Expected one platform manifest") end')
+              [[ "$manifest_digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+              image="${image_repo}@${manifest_digest}"
               container=$(docker run --detach --publish-all --platform "$platform" "$image")
               host_port=$(docker port "$container" "${port}/tcp" | head -n 1 | awk -F: '{print $NF}')
               test -n "$host_port"

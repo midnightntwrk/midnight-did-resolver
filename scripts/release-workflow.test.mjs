@@ -104,6 +104,9 @@ function checkWorkflow(w, c) {
   assert.match(steps[16].run, /--severity CRITICAL,HIGH --exit-code 1/);
   assert.match(steps[16].run, /--platform "\$platform"/);
   assert.match(steps[17].run, /docker run --detach --publish-all --platform "\$platform" "\$image"/);
+  assert.match(steps[17].run, /docker buildx imagetools inspect --raw "\$index_ref"/);
+  assert.match(steps[17].run, /Expected one platform manifest/);
+  assert.match(steps[17].run, /image="\$\{image_repo\}@\$\{manifest_digest\}"/);
   assert.match(steps[17].run, /\/health/);
   assert.match(steps[17].run, /--retry-all-errors/);
   assert.match(steps[17].run, /docker logs "\$container"/);
