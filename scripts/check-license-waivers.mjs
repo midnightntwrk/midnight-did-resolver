@@ -22,8 +22,10 @@ const ignored = overrides.filter((block) => /^license\.ignore\s*=\s*true\s*$/m.t
 assert.equal(ignored.length, approved.size, "Unexpected number of ignored package licenses");
 
 for (const block of ignored) {
+  const fields = new Map([...block.matchAll(/^(name|version|ecosystem)\s*=\s*"([^"]+)"\s*$/gm)]
+    .map((match) => [match[1], match[2]]));
   const field = (key) => {
-    const value = block.match(new RegExp(`^${key}\\s*=\\s*"([^"]+)"\\s*$`, "m"))?.[1];
+    const value = fields.get(key);
     assert.ok(value, `Missing ${key} in license exception`);
     return value;
   };
