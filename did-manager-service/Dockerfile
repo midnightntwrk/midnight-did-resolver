@@ -14,11 +14,11 @@ FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af6
 # Overlay the signed Debian security update on the minimal distroless runtime.
 # Carry its package record and checksums so scanners see the installed version.
 RUN apt-get update \
-  && apt-get download libc6=2.41-12+deb13u6 \
+  && apt-get install -y --download-only --no-install-recommends libc6=2.41-12+deb13u6 \
   && mkdir -p /patched/var/lib/dpkg/status.d /control \
-  && dpkg-deb -x libc6_*.deb /patched \
-  && dpkg-deb -e libc6_*.deb /control \
-  && dpkg-deb -f libc6_*.deb > /patched/var/lib/dpkg/status.d/libc6 \
+  && dpkg-deb -x /var/cache/apt/archives/libc6_*.deb /patched \
+  && dpkg-deb -e /var/cache/apt/archives/libc6_*.deb /control \
+  && dpkg-deb -f /var/cache/apt/archives/libc6_*.deb > /patched/var/lib/dpkg/status.d/libc6 \
   && cp /control/md5sums /patched/var/lib/dpkg/status.d/libc6.md5sums
 
 FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:205ca5a5517c7c6177471aa27774daa918e87e291796688877eded3b01e3f8b6 AS runtime
