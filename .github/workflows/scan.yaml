@@ -28,8 +28,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Enforce time-limited license exception
+        run: node scripts/check-license-waivers.mjs
+
       - name: Scan code
-        uses: midnightntwrk/upload-sarif-github-action@7fe90dc28a92dd00d353fa49c8e9eedc3a207799 # main 2026-11-16
+        uses: midnightntwrk/upload-sarif-github-action@ead6c0e0472da1821eb2732eaed3e120a9aaa0ea # main 2026-11-16
         with:
           fail_severity: "high"
           scorecard_checks: "Binary-Artifacts,Dangerous-Workflow,Security-Policy,License,Pinned-Dependencies,Token-Permissions"

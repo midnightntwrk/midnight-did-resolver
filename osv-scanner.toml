@@ -2,3 +2,25 @@
 id = "GHSA-587h-7wmj-h5pm"
 ignoreUntil = 2027-01-31
 reason = "Vite 5.4.21 is a docs-only transitive dependency of the latest stable VitePress 1.6.4. The vulnerable launch-editor path is not used in production images; remove this exception when VitePress publishes a stable release on Vite >= 6.4.4."
+
+# Release-owner-approved, time-limited exception for the optional Polkadot
+# light-client chain. Expires after 2026-12-23 UTC; the Scan workflow enforces
+# that date and verifies these exact versions remain optional in package-lock.
+# This does not excuse the separate @subsquid GPL dependency chain.
+[[PackageOverrides]]
+name = "@substrate/connect"
+version = "0.8.11"
+ecosystem = "npm"
+license.ignore = true
+
+[[PackageOverrides]]
+name = "@substrate/connect-known-chains"
+version = "1.10.3"
+ecosystem = "npm"
+license.ignore = true
+
+[[PackageOverrides]]
+name = "@substrate/connect-extension-protocol"
+version = "2.2.2"
+ecosystem = "npm"
+license.ignore = true

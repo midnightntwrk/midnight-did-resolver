@@ -18,6 +18,75 @@ const request = (patch = {}) => ({
   GITHUB_WORKFLOW_REF: `${workflow}@refs/heads/develop`, GITHUB_WORKFLOW_SHA: sha,
   INPUT_CHANNEL: "rc", INPUT_VERSION: "0.1.0-rc.3", ...patch,
 });
+
+test("registry preflight fails closed and publication moves latest only after both version tags", () => {
+  const temp = mkdtempSync(join(tmpdir(), "resolver-release-publish-test-"));
+  const cwd = join(temp, "source"); mkdirSync(cwd);
+  const cli = fileURLToPath(new URL("release-context.mjs", import.meta.url));
+  const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  try {
+    for (const path of manifests) {
+      const full = join(cwd, path); mkdirSync(dirname(full), { recursive: true });
+      writeFileSync(full, JSON.stringify({ version: "0.1.0" }));
+    }
+    git("init", "--quiet"); git("add", ".");
+    git("-c", "commit.gpgsign=false", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--quiet", "-m", "fixture");
+    const head = git("rev-parse", "HEAD");
+    const bin = join(temp, "bin"); mkdirSync(bin);
+    const stateFile = join(temp, "registry.json");
+    const logFile = join(temp, "registry-log.jsonl");
+    const stub = join(bin, "docker");
+    writeFileSync(stub, `#!${process.execPath}
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+const state = fs.existsSync(process.env.DOCKER_STATE) ? JSON.parse(fs.readFileSync(process.env.DOCKER_STATE, 'utf8')) : {};
+if (args[0] !== 'buildx' || args[1] !== 'imagetools') process.exit(2);
+if (args[2] === 'inspect') {
+  const ref = args.at(-1);
+  if (args[3] === '--raw') {
+    if (ref.includes('sha256:4')) console.log(JSON.stringify({layers:[
+      {annotations:{'in-toto.io/predicate-type':'https://spdx.dev/Document'}},
+      {annotations:{'in-toto.io/predicate-type':'https://slsa.dev/provenance/v1'}}]}));
+    else console.log(JSON.stringify({manifests:[
+      {digest:'sha256:1',platform:{os:'linux',architecture:'amd64'}},
+      {digest:'sha256:2',platform:{os:'linux',architecture:'arm64'}},
+      {digest:'sha256:4',annotations:{'vnd.docker.reference.type':'attestation-manifest','vnd.docker.reference.digest':'sha256:1'}},
+      {digest:'sha256:4',annotations:{'vnd.docker.reference.type':'attestation-manifest','vnd.docker.reference.digest':'sha256:2'}}]}));
+    process.exit(0);
+  }
+  if (process.env.DOCKER_LOOKUP_ERROR === '1') { console.error('registry connection refused'); process.exit(1); }
+  if (!state[ref]) { console.error(ref + ': not found'); process.exit(1); }
+  console.log('Digest: ' + state[ref]); process.exit(0);
+}
+if (args[2] === 'create' && args[3] === '--tag') {
+  state[args[4]] = args[5].split('@')[1];
+  fs.writeFileSync(process.env.DOCKER_STATE, JSON.stringify(state));
+  fs.appendFileSync(process.env.DOCKER_LOG, JSON.stringify(args.slice(3))+'\\n');
+  process.exit(0);
+}
+process.exit(2);
+`);
+    chmodSync(stub, 0o755);
+    const base = { ...process.env, PATH: `${bin}:${process.env.PATH}`, DOCKER_STATE: stateFile, DOCKER_LOG: logFile,
+      ...request({ GITHUB_SHA: head, GITHUB_WORKFLOW_SHA: head, GITHUB_REF: "refs/heads/main",
+        GITHUB_WORKFLOW_REF: `${workflow}@refs/heads/main`, INPUT_CHANNEL: "release", INPUT_VERSION: "0.1.0" }) };
+    const context = resolveContext(base, versions);
+    const env = { ...base, RELEASE_CONTEXT: JSON.stringify(context),
+      RESOLVER_DIGEST: `sha256:${"1".repeat(64)}`, MANAGER_DIGEST: `sha256:${"2".repeat(64)}` };
+    const invoke = (command, patch = {}) => spawnSync(process.execPath, [cli, command], { cwd, env: { ...env, ...patch }, encoding: "utf8" });
+    assert.equal(invoke("preflight").status, 0);
+    assert.notEqual(invoke("preflight", { DOCKER_LOOKUP_ERROR: "1" }).status, 0);
+    assert.equal(invoke("attest").status, 0);
+    const result = invoke("publish"); assert.equal(result.status, 0, result.stderr);
+    const calls = readFileSync(logFile, "utf8").trim().split("\n").map(JSON.parse);
+    assert.deepEqual(calls.map((args) => args[1]), [
+      context.resolver_image, context.manager_image,
+      context.resolver_image.replace(/:[^:]+$/, ":latest"), context.manager_image.replace(/:[^:]+$/, ":latest"),
+    ]);
+    assert.notEqual(invoke("publish").status, 0, "An existing exact-version tag must stop a rerun");
+    assert.equal(readFileSync(logFile, "utf8").trim().split("\n").length, 4);
+  } finally { rmSync(temp, { recursive: true, force: true }); }
+});
 const contextFor = (patch = {}, packages = versions) => resolveContext(request(patch), packages);
 
 test("exact allowed channel/ref matrix and coherent image tags", () => {
@@ -29,7 +98,8 @@ test("exact allowed channel/ref matrix and coherent image tags", () => {
     for (const service of ["resolver", "manager"]) {
       const image = `ghcr.io/midnightntwrk/midnight-did-${service}-service`;
       assert.equal(context[`${service}_image`], `${image}:${version}`);
-      assert.deepEqual(context[`${service}_tags`].split("\n"), channel === "rc" ? [`${image}:${version}`] : [`${image}:${version}`, `${image}:latest`]);
+      assert.match(context[`${service}_build_image`], new RegExp(`^${image}:${`stage-${sha.slice(0, 12)}-`}[0-9a-f]{12}$`));
+      assert.equal(context[`${service}_tags`], context[`${service}_build_image`]);
     }
     assert.equal(context.identity, `https://github.com/${workflow}@refs/heads/${ref}`);
     assert.equal(context.source_sha, sha);
@@ -86,7 +156,7 @@ test("checked-in 1.0 base versions align with the selected planned Docker candid
   for (const service of ["resolver", "manager"]) {
     const image = `ghcr.io/midnightntwrk/midnight-did-${service}-service:1.0.0-rc.1`;
     assert.equal(context[`${service}_image`], image);
-    assert.deepEqual(context[`${service}_tags`].split("\n"), [image]);
+    assert.match(context[`${service}_tags`], new RegExp(`^ghcr\\.io/midnightntwrk/midnight-did-${service}-service:stage-${sha.slice(0, 12)}-[0-9a-f]{12}$`));
   }
   for (let i = 0; i < actualVersions.length; i++) {
     const mismatched = [...actualVersions]; mismatched[i] = "0.1.0";
@@ -114,6 +184,11 @@ test("source/workflow identity, SHA, platform and boundary substitution fail clo
     { INPUT_PLATFORMS: "linux/amd64\n" }, { INPUT_PLATFORMS: "linux/386" }, { INPUT_PLATFORMS: "linux/amd64,evil" },
   ]) assert.throws(() => contextFor(patch));
   assert.equal(contextFor({ INPUT_PLATFORMS: "linux/arm64" }).platforms, "linux/arm64");
+  for (const platforms of ["linux/amd64", "linux/arm64", "linux/amd64,linux/amd64"]) {
+    assert.throws(() => contextFor({ INPUT_CHANNEL: "release", INPUT_VERSION: "0.1.0",
+      GITHUB_REF: "refs/heads/main", GITHUB_WORKFLOW_REF: `${workflow}@refs/heads/main`, INPUT_PLATFORMS: platforms }),
+    /requires both/);
+  }
   const context = contextFor();
   checkBoundary(context, JSON.stringify(context));
   for (const [key, value] of Object.entries(context)) {
@@ -174,7 +249,7 @@ test("actual CLI orchestration pins clean source, revalidates boundaries and inv
     const calls = readFileSync(log, "utf8").trim().split("\n").map(JSON.parse);
     assert.equal(calls.length, 4);
     for (const [i, service] of ["resolver", "manager"].entries()) {
-      const image = `${canonical[`${service}_image`]}@sha256:${String(i + 1).repeat(64)}`;
+      const image = `${canonical[`${service}_build_image`]}@sha256:${String(i + 1).repeat(64)}`;
       assert.deepEqual(calls[i], ["sign", "--yes", image]);
       assert.deepEqual(calls[i + 2], ["verify", image, "--certificate-identity", canonical.identity,
         "--certificate-oidc-issuer", canonical.issuer, "--certificate-github-workflow-sha", head,
@@ -194,13 +269,14 @@ test("actual CLI orchestration pins clean source, revalidates boundaries and inv
       const outputs = {};
       const expand = (value) => value.replace(/\$\{\{ steps\.(\w+)\.outputs\.(\w+) \}\}/g, (_, id, key) => outputs[id][key]);
       for (const step of release.jobs.release.steps) {
-        if (step.run) {
+        if (step.run?.startsWith("node scripts/release-context.mjs ")) {
           const stepEnv = Object.fromEntries(Object.entries(step.env || {}).map(([key, value]) => [key, expand(value)]));
           const command = step.run.replace("node scripts/release-context.mjs ", "");
+          if (["preflight", "attest", "publish"].includes(command)) continue; // Registry operations tested separately.
           const result = invoke(command, { INPUT_VERSION: version, ...stepEnv });
           if (result.status !== 0) return result;
           if (step.id) outputs[step.id] = Object.fromEntries([...readFileSync(output, "utf8").matchAll(/(\w+)<<RELEASE_OUTPUT\n([\s\S]*?)\nRELEASE_OUTPUT\n/g)].map((m) => [m[1], m[2]]));
-        } else if (step.uses.startsWith("docker/build-push-action@")) {
+        } else if (step.uses?.startsWith("docker/build-push-action@")) {
           const inputs = Object.fromEntries(Object.entries(step.with).map(([key, value]) => [key, typeof value === "string" ? expand(value) : value]));
           const result = spawnSync(process.execPath, [publisher, JSON.stringify(inputs)], { env: { ...process.env, PUBLISH_LOG: publishLog } });
           assert.equal(result.status, 0);
