@@ -49,6 +49,11 @@ export function resolveContext(env, versions) {
   const platforms = env.INPUT_PLATFORMS || "linux/amd64,linux/arm64";
   requireThat(/^linux\/(amd64|arm64)(,linux\/(amd64|arm64))*$/.test(platforms) && !/\s/.test(platforms),
     "Unsupported build platforms");
+  if (channel === "release") {
+    requireThat(new Set(platforms.split(",")).size === 2 &&
+      platforms.includes("linux/amd64") && platforms.includes("linux/arm64"),
+    "Stable publication requires both linux/amd64 and linux/arm64");
+  }
   const image = (service) => `ghcr.io/midnightntwrk/midnight-did-${service}-service:${version}`;
   // Build stable candidates without exposing either final tag before both
   // services pass signature, attestation, vulnerability and runtime checks.
