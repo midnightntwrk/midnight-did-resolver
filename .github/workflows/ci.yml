@@ -248,15 +248,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download v1.30.0 --repo docker/scout-cli \
-            --pattern docker-scout_1.30.0_linux_amd64.tar.gz
-          echo 'bd8d24896d2aa0f9e01d25830ac53cfd416a3254f8fbfce2cb10bcd7a1afe152  docker-scout_1.30.0_linux_amd64.tar.gz' | sha256sum --check
-          mkdir -p "${RUNNER_TEMP}/scout"
-          tar -xzf docker-scout_1.30.0_linux_amd64.tar.gz -C "${RUNNER_TEMP}/scout"
-          "${RUNNER_TEMP}/scout/docker-scout" cves \
-            "local://midnight-did-${{ matrix.application.name }}:ci-${{ matrix.platform.tag }}" \
-            --platform "${{ matrix.platform.name }}" \
-            --only-severity critical,high --exit-code
+          gh release download v0.77.0 --repo aquasecurity/trivy \
+            --pattern trivy_0.77.0_Linux-64bit.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy_0.77.0_Linux-64bit.tar.gz' | sha256sum --check
+          mkdir -p "${RUNNER_TEMP}/trivy"
+          tar -xzf trivy_0.77.0_Linux-64bit.tar.gz -C "${RUNNER_TEMP}/trivy" trivy
+          "${RUNNER_TEMP}/trivy/trivy" image \
+            "midnight-did-${{ matrix.application.name }}:ci-${{ matrix.platform.tag }}" \
+            --image-src docker --scanners vuln \
+            --severity CRITICAL,HIGH --exit-code 1
 
   required-ci:
     name: Required CI
