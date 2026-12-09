@@ -51,6 +51,7 @@
     "@midnightntwrk/midnight-did-jubjub-schnorr": "1.0.0"
   },
   "overrides": {
+    "@midnightntwrk/wallet-sdk-address-format": "4.0.2-canary.20261208123423-38c7ac3",
     "@midnightntwrk/midnight-js-indexer-public-data-provider": "5.0.3",
     "@midnightntwrk/midnight-js-types": "5.0.3",
     "@midnightntwrk/wallet-sdk-hd": "4.0.0",

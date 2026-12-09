@@ -14,6 +14,8 @@ const today = new Date().toISOString().slice(0, 10);
 assert.ok(today <= expiresOn, `Polkadot license exception expired after ${expiresOn} UTC`);
 
 const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+const root = JSON.parse(readFileSync("package.json", "utf8"));
+const manager = JSON.parse(readFileSync("did-manager-service/package.json", "utf8"));
 const config = readFileSync("osv-scanner.toml", "utf8");
 const overrides = config.split(/^\[\[PackageOverrides\]\]\s*$/m).slice(1);
 const ignored = overrides.filter((block) => /^license\.ignore\s*=\s*true\s*$/m.test(block));
@@ -36,4 +38,16 @@ for (const block of ignored) {
 }
 
 assert.equal(approved.size, 0, "An approved license exception is missing");
+
+// The official, provenance-attested wallet canary contains the merged codec
+// fix. Keep this temporary exact pin visible until stable 4.0.2 is published.
+const addressFormat = "@midnightntwrk/wallet-sdk-address-format";
+const canary = "4.0.2-canary.20261208123423-38c7ac3";
+const integrity = "sha512-B8hmtkIX0rp2GUrHLVU86v9ZWnhwWQRGPkcCXnAAvec3mr8ZKcLaW5pg9rDZQT1XVHMGbkacWvUyss7j7oR44A==";
+assert.equal(root.overrides[addressFormat], canary, "Temporary wallet override changed");
+assert.equal(manager.dependencies[addressFormat], canary, "Manager wallet pin changed");
+assert.equal(lock.packages[`node_modules/${addressFormat}`]?.version, canary, "Wallet lockfile version changed");
+assert.equal(lock.packages[`node_modules/${addressFormat}`]?.integrity, integrity, "Wallet tarball integrity changed");
+assert.ok(!Object.keys(lock.packages).some((path) => path.includes("node_modules/@subsquid/")),
+  "GPL @subsquid chain reappeared in package-lock.json");
 console.log(`License exceptions valid through ${expiresOn} UTC`);
