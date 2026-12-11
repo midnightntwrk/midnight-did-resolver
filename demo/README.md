@@ -18,7 +18,7 @@ passphrase must be entered again after a manager restart.
 - `curl` for the health command
 - Network access to pull Node/Midnight base images and public npm dependencies
 
-No new service image is published by this upgrade. Older published service RCs
+The published 1.0.0 service images use Ledger9. Older published service RCs
 use Ledger8 and must not be mixed with the new topology. Compose waits for the
 proof-server HTTP healthcheck; its first launch can download proving parameters.
 See [the migration profile](../docs/ledger9-migration.md): old contracts require
@@ -38,6 +38,19 @@ The equivalent explicit commands are:
 ./demo/run.sh up
 ./demo/run.sh health
 ```
+
+To use the published 1.0.0 service images instead of building application
+source, copy `demo/.env.example` to `demo/.env` and set these two values:
+
+```dotenv
+RESOLVER_IMAGE=ghcr.io/midnightntwrk/midnight-did-resolver-service@sha256:2f246761360915896ce51dd8f2c132f1404abc7674b0d5c4bcbe4103c873aa04
+MANAGER_IMAGE=ghcr.io/midnightntwrk/midnight-did-manager-service@sha256:52eff9d5d4e265eb7ca4895ef1c95c09c037740c91367f2d4a9b427d0131a5f3
+```
+
+Then run `./demo/run.sh up --pull always --no-build` and `./demo/run.sh health`.
+The digests are the 1.0.0 multi-platform image indexes from the
+[release run](https://github.com/midnightntwrk/midnight-did-resolver/actions/runs/48387718284).
+The local node, indexer and proof server still start through Compose.
 
 Open:
 
@@ -85,6 +98,5 @@ names and should not be changed to `127.0.0.1`.
 
 The defaults are `midnight-did-resolver:ledger9-local` and
 `midnight-did-manager:ledger9-local`. Run `./demo/run.sh up --build` to rebuild
-changed source. Supply explicit local tags for isolated validation. A future
-service release/publication needs separate authorization; this migration neither
-publishes images nor advances `latest`.
+changed source. Supply explicit local tags for isolated validation. The
+published 1.0.0 images are available through the digest-pinned option above.

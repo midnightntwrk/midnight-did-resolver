@@ -77,7 +77,7 @@ After installing the hook, every `git commit` in this repo will include a `Signe
 * **Commit Messages:** Write clear Conventional Commit style messages, for example `fix(resolver): handle invalid DID input`.
 * **Sign-off and Signatures:** Include a DCO sign-off (`Signed-off-by: Name <email>`) and use GPG-signed commits where possible.
 * **Submit Pull Request:** Submit your pull request against `develop` unless a maintainer requests a release or hotfix branch.
-* **Release promotion:** Follow the [release branch promotion and reconciliation policy](docs-site/guide/publishing.md#release-branch-promotion-and-reconciliation). Stable publication requires a separately reviewed `main` promotion, a following `main` to `develop` history-merge PR, and the #109 security/release approval gates.
+* **Release promotion:** Follow the [release branch promotion and reconciliation policy](docs-site/guide/publishing.md#release-branch-promotion-and-reconciliation). Promote reviewed source to `main` for stable publication, then attach the new `main` history to `develop` through a signed review PR before treating further `develop` work as stable. Track remaining release follow-up in [#109](https://github.com/midnightntwrk/midnight-did-resolver/issues/109).
 * **Please do not `--force` pushes** - doing so means that reviewers will have to re-review all
   commits in the PR rather than commits since last review.
 * **Code Review:** All pull requests undergo code review by project maintainers.

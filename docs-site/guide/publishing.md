@@ -122,10 +122,11 @@ workflow at the selected ref before planning a release; this documentation does
 not itself authorize publication. Existing tags, images and historical
 signature identities are not rewritten or removed.
 
-The stable `1.0.0` source must be reviewed and promoted to `main`, with root,
-resolver, manager and secret-storage package base versions `1.0.0`. Source
-promotion does not publish images. Stable dispatch requires `docker-release`
-environment approval and the post-promotion reconciliation required by #137.
+Stable `1.0.0` was published from the reviewed `main` source
+`0997393fa4777c37c3aa07798591db4b2fca028e` after `docker-release`
+environment approval. Root, resolver, manager and secret-storage manifests use
+base version `1.0.0`. Source promotion and image publication are separate steps.
+After promotion, attach the `main` history to `develop` as described above.
 
 ### Inputs and source eligibility
 
@@ -153,15 +154,17 @@ release plan specifies otherwise. Both images have coherent versions:
 - `ghcr.io/midnightntwrk/midnight-did-resolver-service:<version>`
 - `ghcr.io/midnightntwrk/midnight-did-manager-service:<version>`
 
-Example commands **only for separately approved releases on verified refs**:
+Command shapes for **future, separately approved releases on verified refs**.
+Replace the version placeholders with an unused version matching all four
+checked-in package base versions:
 
 ```bash
-# RC syntax example; no RC release is selected by this rehearsal.
-gh workflow run release-docker.yml --ref develop -f channel=rc -f version=1.0.0-rc.1
+# RC syntax example.
+gh workflow run release-docker.yml --ref develop -f channel=rc -f version=X.Y.Z-rc.N
 
 # Stable dispatch only after approval and verified main promotion.
 # Never dispatch release from develop.
-gh workflow run release-docker.yml --ref main -f channel=release -f version=1.0.0
+gh workflow run release-docker.yml --ref main -f channel=release -f version=X.Y.Z
 ```
 
 Dispatch selects an allowed branch, not a tag, arbitrary SHA or nested/lookalike
@@ -198,9 +201,9 @@ review/promotion process. Follow the [release branch promotion and
 reconciliation](#release-branch-promotion-and-reconciliation) policy, review
 the exact resulting `main` commit, and retain evidence for both images. Do not
 equate a tested `develop` SHA with a later squashed/merged `main` SHA. The
-outstanding 1.0.0 post-promotion history reconciliation in
+post-promotion history reconciliation described in
 [#137](https://github.com/midnightntwrk/midnight-did-resolver/issues/137)
-remains a separate PR before that issue can close.
+is a separate reviewed PR targeting `develop`.
 
 Publication eligibility is not release approval. Preserve signed commits,
 code-owner/release reviews, branch protections, registry permissions and all
@@ -209,7 +212,7 @@ and an explicit `main` branch policy before stable dispatch. Its approval must
 occur before the staging job starts. `docker-rc` is separate so a develop RC
 does not consume a stable release approval.
 
-The broader go/no-go obligations in
+The broader release follow-up obligations in
 [#109](https://github.com/midnightntwrk/midnight-did-resolver/issues/109) and
 [#92](https://github.com/midnightntwrk/midnight-did-resolver/issues/92) still apply:
 reviewed/reconciled source, both-platform vulnerability scans and explicit risk
@@ -219,8 +222,11 @@ checks, and an authoritative release evidence/rollback record. GitHub Container
 Registry cannot move both image tags in one transaction; the workflow minimizes
 the partial-publication window and withholds `latest` until both exact tags
 verify. A failed run is not a completed release. This workflow does not itself
-create an immutable GitHub Release or prove manager persistence across restart;
-complete those checks and the evidence record before announcing stable 1.0.0.
+create a GitHub Release or prove manager persistence across restart. The
+[1.0.0 release record](https://github.com/midnightntwrk/midnight-did-resolver/releases/tag/v1.0.0)
+and [publication run](https://github.com/midnightntwrk/midnight-did-resolver/actions/runs/48387718284)
+record the completed publication; track any remaining runtime and rollback
+evidence in the linked issues.
 Binary/artifact scope in [#40](https://github.com/midnightntwrk/midnight-did-resolver/issues/40)
 is also separate. Passing non-publishing tests is not publication evidence.
 
