@@ -34,21 +34,21 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger": "^9.10.0",
     "@fastify/swagger-ui": "^6.1.5",
+    "@midnightntwrk/midnight-did": "1.0.0",
+    "@midnightntwrk/midnight-did-api": "1.0.0",
     "@midnightntwrk/midnight-did-secret-storage": "1.0.0",
     "@midnightntwrk/midnight-js-indexer-public-data-provider": "5.0.3",
     "@midnightntwrk/wallet-sdk-address-format": "4.0.2-canary.20261208123423-38c7ac3",
-    "@midnightntwrk/midnight-did": "1.0.0",
-    "@midnightntwrk/midnight-did-api": "1.0.0",
     "canonicalize": "^3.0.0",
-    "fastify": "^5.12.8",
+    "fastify": "^5.12.9",
     "pino": "^10.4.0"
   },
   "devDependencies": {
     "@midnight-ntwrk/compact-runtime": "0.21.0",
-    "@midnightntwrk/midnight-js-types": "5.0.3",
     "@midnightntwrk/midnight-did-contract": "1.0.0",
+    "@midnightntwrk/midnight-js-types": "5.0.3",
     "@playwright/test": "^1.63.0"
   },
   "publishConfig": {
