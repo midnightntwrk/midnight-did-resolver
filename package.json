@@ -73,7 +73,7 @@
         "ws": "8.23.0"
       }
     },
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "ws": "^8.21.2",
     "@midnightntwrk/ledger-v9": "1.0.2",
     "vitepress@1.6.4": {
