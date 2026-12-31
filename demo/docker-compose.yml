@@ -1,6 +1,6 @@
 services:
   proof-server:
-    image: '${PROOF_SERVER_IMAGE:-midnightntwrk/proof-server:9.0.1}'
+    image: '${PROOF_SERVER_IMAGE:-midnightntwrk/proof-server:9.0.2@sha256:787ef99db4b4706eb14d94ad389ca45f1c09bcdf740afecb01899bfbda63dc64}'
     command: ['midnight-proof-server -v']
     environment:
       RUST_BACKTRACE: 'full'
@@ -20,7 +20,7 @@ services:
       start_period: 10s
 
   node:
-    image: '${NODE_IMAGE:-midnightntwrk/midnight-node:2.1.101}'
+    image: '${NODE_IMAGE:-midnightntwrk/midnight-node:2.1.300@sha256:7d9c59e647034e7ccca254327d06275a0ec587ab6e74d27f9e4a0e8d56803aad}'
     environment:
       CFG_PRESET: 'dev'
       SIDECHAIN_BLOCK_BENEFICIARY: '04bcf7ad3be7a5c790460be82a713af570f22e0f801f6659ab8e84a52be6969e'
@@ -37,7 +37,7 @@ services:
       start_period: 20s
 
   indexer:
-    image: '${INDEXER_IMAGE:-midnightntwrk/indexer-standalone:4.4.101}'
+    image: '${INDEXER_IMAGE:-midnightntwrk/indexer-standalone:4.4.200@sha256:430aaa0b5533b85862ebe89f68afdeec561a7d10b05320bab714905cf2e316df}'
     env_file:
       - ../infrastructure/standalone.env.example
     environment:
